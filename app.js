@@ -594,7 +594,28 @@
     const split = Object.entries(j.this_week).map(([t, n]) => ft(t) + (n > 1 ? '×' + n : '')).join(', ');
     return `<div class="joint"><b>Our ${j.paths.length} entries priced together: ${money(j.pay)}</b> <span class="se">±${money(j.se)}</span>, paid in ${pct(j.p_paid)} of seasons, any of them alive at week 18 in ${pct(j.any_survive)}.
       <div class="small">One at a time they sum to ${money(j.sum_alone)}, which counts the pot we would split with ourselves; the same picks priced together are ${money(j.alone_pay)}, and the joint split ${j.gain >= 0 ? 'adds' : 'loses'} ${money(Math.abs(j.gain))} ±${money(j.gain_se)}. This week's split: ${split}.</div>
-      ${me ? `<div class="small">This entry in it: <span class="path">${Object.values(me.path).map(ft).join(' ')}</span> · survives to 18 in ${pct(me.survive)}${me.same_as_alone ? ' (its own best path)' : ' (<b>moved from its own best</b> so our entries do not all ride the same teams)'}</div>` : ''}</div>`;
+      ${me ? `<div class="small">This entry in it: <span class="path">${Object.values(me.path).map(ft).join(' ')}</span> · survives to 18 in ${pct(me.survive)}${me.same_as_alone ? ' (its own best path)' : ' (<b>moved from its own best</b> so our entries do not all ride the same teams)'}</div>` : ''}
+      ${j.paths.length >= 3 ? simPack(d, j, ft, wk) : ''}</div>`;
+  }
+
+  /* THE PACK (D382): every one of our entries in the contest, its pick this
+   * week in the joint split, its chance to reach week 18, what it is worth
+   * on its own best path and how many teams it has spent; the teams our
+   * entries take this week, with no cap, and whether any two of ours are on
+   * opposite sides of a game (never). */
+  function simPack(d, j, ft, wk) {
+    const by = {};
+    d.entries.forEach(x => { by[x.id] = x; });
+    const rows = j.paths.map(x => {
+      const e = by[x.id] || {};
+      const own = e.options && e.options[0] ? e.options[0].pay : null;
+      return `<tr><td>${esc(x.entry || '')}</td><td>${ft(x.path[wk])}</td><td class="num">${pct(x.survive)}</td>
+        <td class="num">${own !== null ? money(own) : '—'}</td><td class="num">${(e.used || []).length}</td></tr>`;
+    }).join('');
+    const tm = Object.entries(j.this_week_teams || {}).map(([t, n]) => ft(t) + ' ×' + n).join(' · ');
+    return `<div class="small" style="margin-top:6px"><b>This week across our ${j.paths.length}:</b> ${tm}${j.clash_free === false ? ' · <span class="sdiff">two of ours are on opposite sides of a game</span>' : ' · no two of ours on opposite sides of a game'}</div>
+      <div class="tablewrap"><table><thead><tr><th>Entry</th><th>Week ${esc(wk)} in the split</th><th class="num">To 18</th><th class="num">Own best alone</th><th class="num">Teams spent</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="muted small">Own best alone is what the entry's inventory is worth on its own best path, the higher the more it has left to protect. The split is solved for the whole pack; no cap on how many share a team.</p>`;
   }
 
   /* FOCUS TEAMS (D381): never a filter. Where a focus team opens a path, its
