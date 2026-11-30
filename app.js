@@ -29,6 +29,11 @@
   // options shown are cut to them, every contest alike
   const shortKey = () => 'sb:short:' + app.week;
   function shortlist() { return new Set(lsGet(shortKey()) || []); }
+  // THE OPERATOR'S FOCUS TEAMS (D381), one list per week, kept and synced
+  // like the picks so the season's focus can be graded against the model's:
+  // highlighted, never used to filter
+  const focusKey = () => 'sb:focus:' + app.week;
+  function focus() { return new Set(lsGet(focusKey()) || []); }
   // THE WEEK'S GAMES ALREADY PLAYED (D341), one record a week: the teams that
   // lost and won, and per contest the realised share of entries on a loser;
   // every book of the week is read over the worlds where they went that way
@@ -216,8 +221,42 @@
     });
     si.value = [...shortlist()].join(' ');
     si.onchange = () => setShort([...new Set(si.value.toUpperCase().split(/[^A-Z]+/).filter(Boolean))]);
+    const fi = $('.focusin', sec);
+    fi.value = [...focus()].join(' ');
+    fi.onchange = () => {
+      const ts = [...new Set(fi.value.toUpperCase().split(/[^A-Z]+/).filter(Boolean))];
+      lsSet(focusKey(), ts);
+      fi.value = ts.join(' ');
+      paint(c);
+    };
+    concLine($('.concline', sec));
     wireGrid();
     paint(c);
+  }
+
+  /* THE LEG-1 CONCENTRATION LINE (D381): across the small contests, the share
+   * of our simulated equity whose pick this week is each team, off every
+   * contest's joint solve; flagged at 60%, informational only. */
+  async function concLine(el) {
+    const rows = (app.sims || []).filter(r => weekKey(r) === app.week && !['revival', 'turkey'].includes(r.slug));
+    if (!rows.length || !el) return;
+    app.simDocs = app.simDocs || {};
+    const by = {};
+    let tot = 0;
+    for (const r of rows) {
+      let d = app.simDocs[r.file];
+      if (!d) { try { d = app.simDocs[r.file] = await (await fetch('data/sim/' + r.file, { cache: 'no-cache' })).json(); } catch (e) { continue; } }
+      const j = d.joint;
+      if (!j || !j.paths || !j.paths.length) continue;
+      const each = j.pay / j.paths.length;
+      j.paths.forEach(x => { const t = x.path[String(d.week)]; by[t] = (by[t] || 0) + each; tot += each; });
+    }
+    if (!tot || !el.isConnected) return;
+    const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
+    const [t, v] = top[0], sh = v / tot;
+    el.innerHTML = `This week <span class="${sh >= 0.6 ? 'hi' : ''}">${Math.round(100 * sh)}% of the small contests' equity rides on ${esc(t)}</span>${sh >= 0.6 ? ' (over 60%)' : ''} · ` +
+      top.slice(1, 4).map(([x, y]) => esc(x) + ' ' + Math.round(100 * y / tot) + '%').join(' · ') +
+      ' <span class="muted">(each contest\'s joint solve, equity split evenly over its entries)</span>';
   }
 
   /* the played games on the contest page: set once a week, the realised
@@ -521,8 +560,10 @@
           : `<div class="sdiff">Disagree: book says <b>${esc(best.pick)}</b>, simulator says <b>${esc(simPick)}</b>; it kept no path opening on ${esc(best.pick)}.</div>`;
     }
     const weeks = Object.keys(top.path).map(Number).sort((a, b) => a - b);
+    const FO = focus();
+    const ft = t => String(t).split('+').map(x => FO.has(x) ? `<span class="focus">${esc(x)}</span>` : esc(x)).join('+');
     const rows = se.options.map((o, i) => `<tr><td>${i ? 'alt ' + i : 'best'}</td>
-      <td class="path">${weeks.map(w => (o.diverges !== null && w >= o.diverges && i ? '<b>' : '') + esc(o.path[w]) + (o.diverges !== null && w >= o.diverges && i ? '</b>' : '')).join(' ')}</td>
+      <td class="path">${weeks.map(w => (o.diverges !== null && w >= o.diverges && i ? '<b>' : '') + ft(o.path[w]) + (o.diverges !== null && w >= o.diverges && i ? '</b>' : '')).join(' ')}</td>
       <td class="num">${money(o.pay)} <span class="se">±${money(o.se)}</span>${i ? '<div class="se">−' + money(top.pay - o.pay) + ' ±' + money(o.se_vs_best) + '</div>' : ''}</td>
       <td class="num">${pct(o.survive)}</td><td class="num">${pct(o.alone)}</td><td class="num">${pct(o.split)}</td>
       <td class="num">${i && o.diverges !== null ? 'wk ' + o.diverges : ''}</td></tr>`).join('');
@@ -531,8 +572,89 @@
     div.innerHTML = `<h3 style="margin-top:0">Simulator <span class="muted small">read only, the book's prices are its own</span></h3>
       ${verdict}
       <div class="tablewrap"><table><thead><tr><th></th><th>Path to week 18</th><th class="num">Expected</th><th class="num">Survives</th><th class="num">Wins alone</th><th class="num">Splits</th><th class="num">Leaves best</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="muted small">The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the pot share it ends with, an even split among the last ones standing, ranked on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>`;
+      ${simJoint(d, e, ft)}${simFocus(se, top, FO)}
+      <p class="muted small">The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the pot share it ends with, an even split among the last ones standing, ranked on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>
+      ${se.builder && se.builder.length ? '<details class="builder"><summary><b>Path builder</b>: lock a week at a time</summary><div class="bld"></div></details>' : ''}
+      ${simOwn(d, weeks, ft)}`;
     box.appendChild(div);
+    const bld = $('.bld', div);
+    if (bld) pathBuilder(bld, se, weeks, ft, box);
+  }
+
+  /* OUR ENTRIES PRICED TOGETHER (D381): the contest's joint solve, our whole
+   * book as one unit on the same seasons, the headline; this entry's path in
+   * it beside its best alone. */
+  function simJoint(d, e, ft) {
+    const j = d.joint;
+    if (!j || !j.paths || !j.paths.length) return '';
+    const me = j.paths.find(x => x.id === e.id);
+    const wk = String(d.week);
+    if (j.paths.length === 1)
+      return `<div class="joint small">Our only entry here: priced together is the same as alone, ${money(j.pay)} ±${money(j.se)}; survives to week 18 in ${pct(me ? me.survive : j.any_survive)} of seasons.</div>`;
+    const split = Object.entries(j.this_week).map(([t, n]) => ft(t) + (n > 1 ? '×' + n : '')).join(', ');
+    return `<div class="joint"><b>Our ${j.paths.length} entries priced together: ${money(j.pay)}</b> <span class="se">±${money(j.se)}</span>, paid in ${pct(j.p_paid)} of seasons, any of them alive at week 18 in ${pct(j.any_survive)}.
+      <div class="small">One at a time they sum to ${money(j.sum_alone)}, which counts the pot we would split with ourselves; the same picks priced together are ${money(j.alone_pay)}, and the joint split ${j.gain >= 0 ? 'adds' : 'loses'} ${money(Math.abs(j.gain))} ±${money(j.gain_se)}. This week's split: ${split}.</div>
+      ${me ? `<div class="small">This entry in it: <span class="path">${Object.values(me.path).map(ft).join(' ')}</span> · survives to 18 in ${pct(me.survive)}${me.same_as_alone ? ' (its own best path)' : ' (<b>moved from its own best</b> so our entries do not all ride the same teams)'}</div>` : ''}</div>`;
+  }
+
+  /* FOCUS TEAMS (D381): never a filter. Where a focus team opens a path, its
+   * cost against the best; where a team outside the focus is within a
+   * standard error of the best, a marker. */
+  function simFocus(se, top, FO) {
+    if (!FO.size) return '';
+    const bt = Object.entries(se.by_team || {});
+    const has = t => bt.filter(([k]) => k.split('+').includes(t));
+    const f = [...FO].map(t => {
+      const r = has(t).sort((a, b) => b[1].pay - a[1].pay)[0];
+      return r ? `<span class="focus">${esc(t)}</span> ${r[1].pay >= top.pay - 1e-6 ? 'is the best' : money(top.pay - r[1].pay) + ' below the best ±' + money(r[1].se_vs_best)}`
+        : `<span class="focus">${esc(t)}</span> opens no path here`;
+    }).join(' · ');
+    const like = bt.filter(([k, v]) => !k.split('+').some(x => FO.has(x)) && top.pay - v.pay <= Math.max(v.se_vs_best, 1e-6))
+      .sort((a, b) => b[1].pay - a[1].pay).slice(0, 3).map(([k]) => esc(k));
+    return `<div class="small">Focus: ${f}${like.length ? ` · <span class="likethis">numbers like this</span> outside your focus: ${like.join(', ')}` : ''}</div>`;
+  }
+
+  /* THE FIELD'S PICKS BY WEEK (D381): the per-entry pick model's full
+   * distributions summed over every simulated surviving entry, the
+   * ownership the simulator prices against. */
+  function simOwn(d, weeks, ft) {
+    const o = d.field_ownership;
+    if (!o) return '';
+    const rows = weeks.map(w => `<tr><td>wk ${w}</td><td class="small">${Object.entries(o[String(w)] || {}).slice(0, 6).map(([t, v]) => ft(t) + ' ' + v.toFixed(1) + '%').join(' · ')}</td></tr>`).join('');
+    return `<details><summary class="small">The field's picks by week, as the simulator plays them</summary><div class="tablewrap"><table><tbody>${rows}</tbody></table></div>
+      <p class="muted small">Each alive entry's full pick distribution from the per-entry pick model, summed over the entries still alive in every simulated season; the share of the field alive going into the week, per pick.</p></details>`;
+  }
+
+  /* THE PATH BUILDER (D381): the entry's best paths, filtered as weeks are
+   * locked; every choice shows its best completion, its value and its
+   * chance to reach week 18. Bank sends this week's pick to the book. */
+  function pathBuilder(el, se, weeks, ft, box) {
+    const lock = [];
+    const draw = () => {
+      const fit = se.builder.filter(x => lock.every((t, k) => x.p[k] === t));
+      const k = lock.length;
+      const best = fit[0];
+      let html = lock.map((t, i) => `<span class="path">wk ${weeks[i]} ${ft(t)}</span>`).join(' → ');
+      if (k < weeks.length && fit.length) {
+        const by = {};
+        fit.forEach(x => { if (!by[x.p[k]] || by[x.p[k]].v < x.v) by[x.p[k]] = x; });
+        const opts = Object.entries(by).sort((a, b) => b[1].v - a[1].v);
+        html += `${k ? ' → ' : ''}<select class="bsel"><option value="">wk ${weeks[k]}: choose</option>${opts.map(([t, x]) =>
+          `<option value="${esc(t)}">${esc(t)} · ${money(x.v)} · to 18 ${pct(x.s)}</option>`).join('')}</select>`;
+      }
+      if (best) html += `<div class="small">Best completion: <span class="path">${best.p.map(ft).join(' ')}</span> · ${money(best.v)} · survives to 18 in ${pct(best.s)}</div>`;
+      else html += '<div class="small muted">No kept path goes that way.</div>';
+      const btn = lock.length ? box.querySelector(`[data-bank="t:${lock[0]}"]`) : null;
+      html += `<div>${lock.length ? '<button class="btn small ghost bundo">Back a week</button> ' : ''}${btn ? `<button class="btn small bbank">Bank ${esc(lock[0])} for week ${weeks[0]}</button>` : lock.length ? `<span class="muted small">${esc(lock[0])} is not one of the book's options for this entry.</span>` : ''}</div>`;
+      el.innerHTML = html;
+      const sel = $('.bsel', el);
+      if (sel) sel.onchange = () => { if (sel.value) { lock.push(sel.value); draw(); } };
+      const u = $('.bundo', el);
+      if (u) u.onclick = () => { lock.pop(); draw(); };
+      const b = $('.bbank', el);
+      if (b) b.onclick = () => btn.click();
+    };
+    draw();
   }
 
   function act(c, what) {

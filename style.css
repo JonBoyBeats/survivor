@@ -139,3 +139,11 @@ tr.cur { background: var(--sel); }
 .simbox { margin-top: 12px; }
 .sagree { color: var(--good); margin: 4px 0 8px; }
 .sdiff { color: var(--warn); margin: 4px 0 8px; }
+
+.focusin { width: 15em; max-width: 100%; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: inherit; text-transform: uppercase; }
+.focus { color: var(--accent, #2f7de1); font-weight: 700; }
+.likethis { font-size: 0.8em; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--warn); white-space: nowrap; }
+.joint { margin: 4px 0 8px; }
+.builder select { margin: 2px 4px 2px 0; padding: 3px 4px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+.concline { margin: 4px 0; }
+.concline .hi { color: var(--warn); font-weight: 600; }
