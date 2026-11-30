@@ -98,19 +98,24 @@
     show(slug && ok(slug) ? slug : (rows[0] ? rows[0].slug : !leansRow() && tk ? 'turkey-' + tk.slug : 'leans'));
   }
 
+  /* ONE TAB PER CONTEST (D384), as the page used to work: every contest we
+   * hold this week, Turkey, then the portfolio and the upset leans. The
+   * one-entry planners are folded into their contests' path builders. */
   function tabs() {
     const rows = weekRows();
-    const sel = $('#contest');
-    sel.innerHTML = rows.map(r => {
+    const nav = $('#ctabs');
+    const tab = (slug, label, n) => `<button type="button" data-tab="${esc(slug)}" class="${app.cur === slug ? 'on' : ''}">${label}${n ? '<span class="n">' + n + '</span>' : ''}</button>`;
+    nav.innerHTML = rows.map(r => {
       const st = lsGet('sb:' + r.season + '-' + r.week + '-' + r.slug);
       const n = st && st.summary ? st.summary.banked : 0;
-      return `<option value="${r.slug}">${esc(r.name)} (${n}/${r.entries} banked)</option>`;
-    }).join('') + (rows.length ? '<option value="portfolio">Portfolio &amp; cheat sheet</option>' : '')
-      + planRows().map(r => `<option value="plan-${r.slug}">Planner: ${esc(r.name)}, one entry left</option>`).join('')
-      + (leansRow() ? '<option value="leans">Upset leans, every matchup</option>' : '')
-      + turkeyRows().map(r => `<option value="turkey-${r.slug}">Turkey plan: ${esc(r.name)}</option>`).join('');
-    sel.value = app.cur;
-    sel.onchange = () => show(sel.value);
+      return tab(r.slug, esc(r.name), n + '/' + r.entries);
+    }).join('')
+      + turkeyRows().map(r => tab('turkey-' + r.slug, esc(r.name))).join('')
+      + (rows.length ? '<span class="sep"></span>' + tab('portfolio', 'Portfolio') : '')
+      + (leansRow() ? tab('leans', 'Upset leans') : '');
+    nav.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
+    const on = $('.on', nav);
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   async function show(slug) {
@@ -237,26 +242,82 @@
   /* THE LEG-1 CONCENTRATION LINE (D381): across the small contests, the share
    * of our simulated equity whose pick this week is each team, off every
    * contest's joint solve; flagged at 60%, informational only. */
-  async function concLine(el) {
-    const rows = (app.sims || []).filter(r => weekKey(r) === app.week && !['revival', 'turkey'].includes(r.slug));
-    if (!rows.length || !el) return;
+  const BIG = ['revival', 'turkey'];
+  // every simulator file of the week, loaded once
+  async function weekSims() {
+    const rows = (app.sims || []).filter(r => weekKey(r) === app.week);
     app.simDocs = app.simDocs || {};
-    const by = {};
-    let tot = 0;
+    const out = [];
     for (const r of rows) {
       let d = app.simDocs[r.file];
       if (!d) { try { d = app.simDocs[r.file] = await (await fetch('data/sim/' + r.file, { cache: 'no-cache' })).json(); } catch (e) { continue; } }
-      const j = d.joint;
-      if (!j || !j.paths || !j.paths.length) continue;
-      const each = j.pay / j.paths.length;
-      j.paths.forEach(x => { const t = x.path[String(d.week)]; by[t] = (by[t] || 0) + each; tot += each; });
+      out.push({ r, d });
     }
-    if (!tot || !el.isConnected) return;
-    const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
-    const [t, v] = top[0], sh = v / tot;
-    el.innerHTML = `This week <span class="${sh >= 0.6 ? 'hi' : ''}">${Math.round(100 * sh)}% of the small contests' equity rides on ${esc(t)}</span>${sh >= 0.6 ? ' (over 60%)' : ''} · ` +
-      top.slice(1, 4).map(([x, y]) => esc(x) + ' ' + Math.round(100 * y / tot) + '%').join(' · ') +
+    return out;
+  }
+  // the share of the joint equity riding on each team this week, a doubles
+  // pick's weight split over its two teams
+  function concOf(sims) {
+    const by = {};
+    let tot = 0;
+    sims.forEach(({ d }) => {
+      const j = d.joint;
+      if (!j || !j.paths || !j.paths.length) return;
+      const each = j.pay / j.paths.length;
+      j.paths.forEach(x => {
+        const ts = String(x.path[String(d.week)] || '').split('+').filter(Boolean);
+        ts.forEach(t => { by[t] = (by[t] || 0) + each / ts.length; });
+        tot += each;
+      });
+    });
+    return { top: Object.entries(by).sort((a, b) => b[1] - a[1]), tot };
+  }
+  function concText(c, what) {
+    if (!c.tot) return '';
+    const [t, v] = c.top[0], sh = v / c.tot;
+    return `This week <span class="${sh >= 0.6 ? 'hi' : ''}">${Math.round(100 * sh)}% of ${what} rides on ${esc(t)}</span>${sh >= 0.6 ? ' (over 60%)' : ''} · ` +
+      c.top.slice(1, 4).map(([x, y]) => esc(x) + ' ' + Math.round(100 * y / c.tot) + '%').join(' · ');
+  }
+  async function concLine(el) {
+    if (!el) return;
+    const sims = (await weekSims()).filter(x => !BIG.includes(x.r.slug));
+    const c = concOf(sims);
+    if (!c.tot || !el.isConnected) return;
+    el.innerHTML = concText(c, "the small contests' equity") +
       ' <span class="muted">(each contest\'s joint solve, equity split evenly over its entries)</span>';
+  }
+
+  /* THE PORTFOLIO'S JOINT VIEW (D384): every contest's joint price, the
+   * concentration for the small contests and for everything, and the Revival
+   * pack and the Turkey groups at a glance. Layout only: nothing is priced
+   * here that the simulator and the Turkey plan did not price. */
+  async function portJoint(el) {
+    const sims = await weekSims();
+    if (!el || !el.isConnected) return;
+    const rows = sims.filter(x => x.d.joint).map(({ r, d }) => {
+      const j = d.joint;
+      return `<tr><td><a href="#${app.week}/${esc(r.slug)}">${esc(d.name || r.slug)}</a></td><td class="num">${j.paths.length}</td><td class="num">${d.field_alive.toLocaleString()}</td>
+        <td class="num">${money(j.pay)} <span class="se">±${money(j.se)}</span></td><td class="num">${pct(j.p_paid)}</td><td class="num">${pct(j.any_survive)}</td>
+        <td class="small">${Object.entries(j.this_week).map(([t, n]) => esc(t) + (n > 1 ? '×' + n : '')).join(', ')}</td></tr>`;
+    }).join('');
+    const small = concOf(sims.filter(x => !BIG.includes(x.r.slug))), all = concOf(sims);
+    const rev = sims.find(x => x.r.slug === 'revival');
+    const revHtml = rev && rev.d.joint ? `<h2>Revival pack</h2><p class="small">${Object.entries(rev.d.joint.this_week_teams || {}).map(([t, n]) => esc(t) + ' ×' + n).join(' · ')}
+      · ${rev.d.joint.clash_free === false ? '<span class="sdiff">two of ours on opposite sides of a game</span>' : 'no two of ours on opposite sides'}</p>
+      <p class="small">${rev.d.joint.paths.map(x => esc(x.entry) + ' ' + esc(x.path[String(rev.d.week)])).join(' · ')}</p>` : '';
+    let tkHtml = '';
+    for (const r of turkeyRows()) {
+      let d = app.turkeyDocs[r.file];
+      if (!d) { try { d = app.turkeyDocs[r.file] = await (await fetch('data/turkey/' + r.file, { cache: 'no-cache' })).json(); } catch (e) { continue; } }
+      const o = d.options, best = o && o.combos && o.combos[0];
+      tkHtml += `<h2>${esc(d.name || r.slug)}</h2><p class="small">${(d.plan.lineages || []).map(x => `${esc(x.lineage)}: ${x.entries} on <b>${esc(x.pick)}</b>${x.used && x.used.length ? ' (used ' + esc(x.used.join(' ')) + ')' : ''}`).join(' · ')}</p>
+        ${best ? `<p class="small">Options' best for the groups: <b>${esc(best.openers.join(' · '))}</b>, ${money(best.priced.greedy.payout)} against a greedy field, ${money(best.priced.optimal.payout)} against a perfect one. <a href="#${app.week}/turkey-${esc(r.slug)}">Open the Turkey tab</a></p>` : ''}`;
+    }
+    el.innerHTML = `<h2>Each contest, our entries priced together</h2>
+      <div class="tablewrap"><table><thead><tr><th>Contest</th><th class="num">Ours</th><th class="num">Field</th><th class="num">Joint price</th><th class="num">Paid</th><th class="num">Any alive at 18</th><th>This week's split</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="muted">No simulator files this week.</td></tr>'}</tbody></table></div>
+      <div class="small">${concText(small, "the small contests' equity") || ''}</div>
+      <div class="small">${concText(all, 'all contests\' equity') || ''}</div>
+      ${revHtml}${tkHtml}`;
   }
 
   /* the played games on the contest page: set once a week, the realised
@@ -1254,6 +1315,7 @@
         <div class="card"><div class="k">All books, expected</div><div class="v">${money(total)}</div></div>
         <div class="card"><div class="k">Banked</div><div class="v">${banked} / ${entries}</div></div>
         <div class="card"><div class="k">Entries per team, every contest</div><div class="chips">${expHtml}</div></div></div>
+      <div id="pjoint"></div>
       ${portHtml}
       <div class="tablewrap"><table><thead><tr><th>Contest</th><th class="num">Pot</th><th class="num">Banked</th><th class="num">Book</th><th class="num">Ours alive at the horizon, expected</th></tr></thead><tbody>
       ${saved.map(({ r, s }) => `<tr><td><a href="#${app.week}/${r.slug}">${esc(r.name)}</a></td><td class="num">${money(r.pot)}</td>
@@ -1262,6 +1324,7 @@
       ${hitHtml}
       <h2>Cheat sheet, by contest (by entry number)</h2><pre id="sheet">${esc(sheet || 'Nothing banked yet.')}</pre>
       <h2>Every pick, most valuable first</h2><pre>${esc(byWorth || 'Nothing banked yet.')}</pre></section>`;
+    portJoint($('#pjoint'));
     if (port.aligned && $('#captable')) setTimeout(() => capTable(port), 30);
     if (port.aligned && $('#pcheck')) setTimeout(() => portfolioCheck(port), 60);
     if ($('#gsave')) $('#gsave').onclick = () => {
