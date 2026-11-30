@@ -1066,9 +1066,9 @@
       <p class="muted small">The best ${op.combos.length} of ${op.combos_priced} combinations of week ${d.week} picks for ${op.groups.length} groups of ${[...new Set(op.groups.map(g => g.entries))].join(', ')}, each pick with the best path behind it. Every one is priced on ${d.priced_on.toLocaleString()} seasons its paths were not chosen on, against a field that plays the playoffs greedily and one that plays them perfectly. The gap is the most either falls short of the best combination.</p>
       ${op.alternatives.map(a => `<h4>Group ${a.group}: ${a.entries} entries${a.members.length ? ' (' + esc(a.members.join(', ')) + ')' : ''}${a.used.length ? ', used ' + esc(a.used.join(' ')) : ''}, the others held on ${esc(a.holding.join(' · '))}</h4>
       <div class="tablewrap"><table><thead><tr><th>Week ${d.week} pick</th><th>Locks</th><th class="num">Wins</th><th class="num">Field takes</th><th class="num">Greedy field</th><th class="num">Perfect field</th><th class="num">Gap</th><th class="num">Playoff cost</th><th>Weeks ${d.week + 1}–18</th></tr></thead><tbody>${a.rows.map(r => `<tr>
-        <td><b>${esc(r.team)}</b><div class="muted small">${esc(r.game || '')}</div></td>
+        <td><b>${esc(r.team)}</b>${r.split ? ' <span class="tie">split ' + esc(r.split) + '</span>' : ''}<div class="muted small">${esc(r.game || '')}</div></td>
         <td>${r.early ? '<span class="tie">early</span> ' : ''}${esc(r.lock)}</td>
-        <td class="num">${Math.round(100 * r.win)}%</td><td class="num">${pct(r.field_own)}</td>
+        <td class="num">${r.win !== null && r.win !== undefined ? Math.round(100 * r.win) + '%' : '—'}</td><td class="num">${r.field_own !== null && r.field_own !== undefined ? pct(r.field_own) : '—'}</td>
         <td class="num">${usd(r.priced.greedy.payout)}</td><td class="num">${usd(r.priced.optimal.payout)}</td>
         <td class="num">${r.gap.worst ? usd(r.gap.worst) : 'best'}</td><td class="num">${(100 * r.tax).toFixed(2)} pts</td>
         <td class="path">${Object.entries(r.path).map(([w, t]) => `<span class="muted">${esc(w)}</span> ${esc(t)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
