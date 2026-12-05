@@ -716,7 +716,7 @@
   }
   function simHow(d) {
     return `<p class="muted small">Every number here is the per-entry simulator's. The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the share of the pot it ends with, split evenly among the last ones standing, chosen on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>
-      <p class="muted small">The grid: weeks across, down the side only the teams this entry has not used. Each cell is the team's chance to win that week, or the share of the field the simulator has taking it (the toggle). Under 42% to win is greyed: the simulator never plays it. The column marked <b>pick</b> is the next week to lock: each team in it shows what the entry is worth if it takes that team then, with the best completion of the weeks after, and its chance to be alive after week 18. Tap one to lock it; tap a locked week to go back to it. The strip on top is the locked weeks, the best completion and its numbers.</p>
+      <p class="muted small">The grid: weeks across, down the side only the teams this entry has not used. Each cell is the team's chance to win that week, or the share of the field the simulator has taking it (the toggle). Under 42% to win is greyed: the simulator never plays it. The column marked <b>pick</b> is the next week to lock: each team in it shows what the entry is worth if it takes that team then, with the best completion of the weeks after, and its chance to be alive after week 18. Tap one to lock it, or tap any week's cell to lock that team in that week, in any order: a locked team comes off every other week, and the pick column moves to the earliest week still open. Tap a locked cell or its chip to free it. Under each team, its average chance to win over the remaining weeks (byes left out) and how many of them it is 70% or better; tap the column's header to sort on it. The strip on top is the locked weeks, the best completion around them and its numbers.</p>
       <p class="muted small">Where the simulator wrote its seasons beside its file, the page re-solves the pick column itself after every lock: each team the entry can take that week at 42% or better, with the best completion of the weeks after it found the way the simulator finds it (the paths most likely to survive, the best of them chosen on half the seasons and priced on the other half). Each cell is that completion's expected payout, its chance to be alive after week 18, and how many of the field are alive with it then, in the seasons it is. The strip carries the top of the column as sorted, with the standard error of its payout: two teams closer than about two standard errors are a tie. Before it re-solves anything the page checks that it finds the simulator's own best path at its price to the cent; where it cannot, or where no seasons were written, the column reads the ${d.entries[0] && d.entries[0].builder ? d.entries[0].builder.length : 200} best paths the simulator kept per entry, and a dash is a team none of them plays after your locks, unpriced rather than bad.</p>
       <p class="muted small">The book's value-map prices are folded under all this. They show here only as the flag, when the book's pick is not the simulator's and the simulator's best beats it by more than two standard errors and by at least 3% of the best's worth.</p>`;
   }
@@ -730,9 +730,18 @@
     const k0 = c.doc.slug + '|' + se.id;
     app.locks = app.locks || {};
     app.cols = app.cols || {};
-    const lock = app.locks[k0] = app.locks[k0] || [];
+    // THE LOCKS (D391), by week: lock[i] the teams week i must hold, set in
+    // any order; a locked team comes off every other week
+    const lock = app.locks[k0] = app.locks[k0] || {};
     const top = se.options[0];
     const weeks = Object.keys(top.path).map(Number).sort((a, b) => a - b);
+    const kwAt = i => W ? W.doc.kw[i] : String(top.path[String(weeks[i])] || '').split('+').length;
+    const lk = i => lock[i] || [];
+    const full = i => lk(i).length >= kwAt(i);
+    const lockKey = () => weeks.map((w, i) => lk(i).slice().sort().join('+')).join(',');
+    const fixed = () => weeks.map((w, i) => lk(i).slice());
+    const firstOpen = () => { let i = 0; while (i < weeks.length && full(i)) i++; return i; };
+    const anyLock = () => weeks.some((w, i) => lk(i).length);
     const wp = d.winprob || {}, own = d.field_ownership || {}, floor = d.floor || 0;
     const ft = ftOf();
     const used = new Set(se.used || []);
@@ -745,9 +754,9 @@
     }
     // the next column and the best completion, after the locks
     const readout = () => {
-      const kk = lock.length;
+      const kk = firstOpen();
       if (live) {
-        const key = k0 + '|' + lock.join(',');
+        const key = k0 + '|' + lockKey();
         const col = app.cols[key];
         if (!col) return null;
         const teams = {};
@@ -755,9 +764,9 @@
         const b = col.best;
         return { teams, best: kk < weeks.length ? null : b ? { p: b.p, v: b.pay, se: b.se, s: b.s, f: b.with } : null };
       }
-      const fit = (se.builder || []).filter(x => lock.every((t, i) => x.p[i] === t));
+      const fit = (se.builder || []).filter(x => weeks.every((w, i) => lk(i).every(t => x.p[i].split('+').includes(t))));
       const teams = {};
-      if (kk < weeks.length) fit.forEach(x => x.p[kk].split('+').forEach(t => { if (!teams[t]) teams[t] = { g: x.p[kk], v: x.v, s: x.s, f: null }; }));
+      if (kk < weeks.length) fit.forEach(x => x.p[kk].split('+').forEach(t => { if (!teams[t] && !lk(kk).includes(t)) teams[t] = { g: x.p[kk], p: x.p, v: x.v, s: x.s, f: null }; }));
       return { teams, best: fit[0] ? { p: fit[0].p, v: fit[0].v, s: fit[0].s, f: null } : null };
     };
     const draw = () => {
@@ -765,21 +774,31 @@
       if (bar) document.documentElement.style.setProperty('--toph', bar.offsetHeight + 'px');
       const mode = app.gridMode || (d.winprob ? 'wp' : 'own');
       const metric = app.gridMetric || 'v';
-      const kk = lock.length, lw = weeks[kk];
+      const kk = firstOpen(), lw = weeks[kk];
       const ro = readout();
       if (!ro) {
         // solve after the paint, so the tap answers at once
-        const key = k0 + '|' + lock.join(','), want = lock.slice();
+        const want = lockKey(), key = k0 + '|' + want, fx = fixed();
         setTimeout(() => {
           const t0 = performance.now();
-          app.cols[key] = SimEngine.column(W, used, want);
+          app.cols[key] = SimEngine.column(W, used, fx);
           app.lastSolveMs = Math.round(performance.now() - t0);
-          if (el.isConnected && lock.join(',') === want.join(',')) draw();
+          if (el.isConnected && lockKey() === want) draw();
         }, 20);
       }
       const R = ro || { teams: {}, best: null };
       const lockedAt = {};
-      lock.forEach((g, i) => g.split('+').forEach(t => { lockedAt[t] = weeks[i]; }));
+      weeks.forEach((w, i) => lk(i).forEach(t => { lockedAt[t] = w; }));
+      // each team's average win % over the remaining weeks, byes left out,
+      // and how many of them it is 70% or better (D391)
+      const fwd = {};
+      const fwdOf = t => {
+        if (fwd[t] === undefined) {
+          const ps = weeks.map(w => (wp[w] || {})[t]).filter(x => x !== undefined);
+          fwd[t] = ps.length ? { a: ps.reduce((x, y) => x + y, 0) / ps.length, n: ps.filter(x => x >= 0.7).length } : null;
+        }
+        return fwd[t];
+      };
       const all = new Set();
       weeks.forEach(w => { Object.keys(wp[w] || {}).forEach(t => all.add(t)); Object.keys(own[w] || {}).forEach(t => all.add(t)); });
       (se.builder || []).forEach(x => x.p.forEach(g => g.split('+').forEach(t => all.add(t))));
@@ -792,8 +811,9 @@
       const so = app.sorts[k0] = app.sorts[k0] || { by: 'm', dir: 1, order: null };
       const sval = (by, t) => {
         if (by === 'm') { const x = R.teams[t]; return x ? mv(x) : null; }
+        if (by === 'a') { const f = fwdOf(t); return f ? f.a : null; }
         const w = +by.slice(1);
-        if (lockedAt[t] !== undefined && w > lockedAt[t]) return null;
+        if (lockedAt[t] !== undefined && w !== lockedAt[t]) return null;
         if (lockedAt[t] === w) return Infinity;
         if (mode === 'wp') { const p = (wp[w] || {})[t]; return p === undefined ? null : p; }
         return (own[w] || {})[t] || 0;
@@ -823,10 +843,12 @@
         const v = (own[w] || {})[t];
         return [v === undefined ? '0' : v >= 10 ? v.toFixed(0) : v.toFixed(1), !v ? 'lo' : ''];
       };
+      // the opponent under the number (D390): '@CHI' on the road, 'vs CHI' at home
+      const opl = (w, t) => { const o = ((d.opp || {})[w] || {})[t]; return o ? `<span class="op">${o[0] === '@' ? esc(o) : 'vs ' + esc(o)}</span>` : ''; };
       const fnum = f => f === null || f === undefined ? '' : f.toFixed(f >= 10 ? 0 : 1);
       const cell = (w, t, i) => {
-        if (lockedAt[t] === w) return `<td class="lk" data-back="${i}">${base(w, t)[0]}</td>`;
-        if (lockedAt[t] !== undefined && w > lockedAt[t]) return '<td class="gone">·</td>';
+        if (lockedAt[t] === w) return `<td class="lk" data-unlock="${i}|${esc(t)}">${base(w, t)[0]}${opl(w, t)}</td>`;
+        if (lockedAt[t] !== undefined) return '<td class="gone">·</td>';
         const [v, cls] = base(w, t);
         if (i === kk) {
           const x = R.teams[t];
@@ -837,54 +859,71 @@
           const sub = [metric === 'v' ? '' : money(x.v), metric === 's' ? '' : pct(x.s), metric === 'f' || x.f === null ? '' : fnum(x.f) + ' left'].filter(Boolean).join(' · ');
           return `<td class="live has" data-g="${esc(x.g)}"><span class="lv">${main}</span><span class="lb">${sub}</span>${pair}</td>`;
         }
-        return `<td class="${cls}${i < kk ? ' past' : ''}">${v}</td>`;
+        return plain(w, t, i, v, cls);
       };
+      // a plain week cell; one the entry could take there is a lock tap (D391)
+      const canLock = (w, t, i) => (wp[w] || {})[t] >= floor && (!full(i) || kwAt(i) === 1);
+      const plain = (w, t, i, v, cls) => canLock(w, t, i)
+        ? `<td class="${cls} tap${full(i) ? ' past' : ''}" data-lock="${i}|${esc(t)}">${v}${opl(w, t)}</td>`
+        : `<td class="${cls}${full(i) ? ' past' : ''}">${v}${opl(w, t)}</td>`;
       // the pick week's own win % or field %, beside the money
       const side = (w, t) => {
-        if (lockedAt[t] !== undefined && w > lockedAt[t]) return '<td class="gone">·</td>';
+        if (lockedAt[t] !== undefined) return '<td class="gone">·</td>';
         const [v, cls] = base(w, t);
-        return `<td class="${cls}">${v}</td>`;
+        return plain(w, t, kk, v, cls);
       };
       // the strip carries the top of the pick column by its metric
       const lead = Object.keys(R.teams).sort((a, b) => mv(R.teams[b]) - mv(R.teams[a]))[0];
       const best = lead && R.teams[lead].p ? R.teams[lead] : R.best;
+      const locked = weeks.map((w, i) => i).filter(i => lk(i).length);
       const strip = `<div class="strip">
-        <div class="slock">${lock.length ? lock.map((g, i) => `<button class="lchip" data-back="${i}">wk ${weeks[i]} <b>${ft(g)}</b></button>`).join('<span class="arr">→</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column.</span>'}</div>
-        ${best ? `<div class="sbest"><span class="muted small">${lock.length ? 'Best completion' : 'Best path'}</span> <span class="path">${best.p.map((g, i) => i < kk ? ft(g) : '<b>' + ft(g) + '</b>').join(' ')}</span></div>
-          <div class="snum"><span><b>${money(best.v)}</b>${best.se ? ' <span class="se">±$' + gap(best.se) + '</span>' : ''} expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small">No path goes this way.</div>'}
-        <div class="sbtn">${lock.length ? '<button class="btn small ghost gback">Back a week</button> <button class="btn small ghost gclear">Clear</button>' : ''} ${bankHtml(lock)}</div></div>`;
+        <div class="slock">${locked.length ? locked.map(i => `<button class="lchip" data-unweek="${i}">wk ${weeks[i]} <b>${ft(lk(i).join('+'))}</b></button>`).join('<span class="arr">·</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column, or any week\'s cell.</span>'}</div>
+        ${best ? `<div class="sbest"><span class="muted small">${locked.length ? 'Best completion' : 'Best path'}</span> <span class="path">${best.p.map((g, i) => full(i) ? ft(g) : '<b>' + ft(g) + '</b>').join(' ')}</span></div>
+          <div class="snum"><span><b>${money(best.v)}</b>${best.se ? ' <span class="se">±$' + gap(best.se) + '</span>' : ''} expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small"><b>No path goes through these locks.</b> Tap a locked cell or chip to free it.</div>'}
+        <div class="sbtn">${locked.length ? '<button class="btn small ghost gback">Back a week</button> <button class="btn small ghost gclear">Clear</button>' : ''} ${bankHtml(full(0) ? lk(0).join('+') : '')}</div></div>`;
       const nLive = Object.keys(R.teams).length;
-      const open = kk < weeks.length ? teams.filter(t => lockedAt[t] === undefined && (wp[lw] || {})[t] >= floor).length : 0;
+      const open = kk < weeks.length ? pool.filter(t => lockedAt[t] === undefined && (wp[lw] || {})[t] >= floor).length : 0;
       const foot = kk >= weeks.length ? 'Every week is locked.'
         : live ? `Week ${lw}: every team the entry can take at 42% or better is priced on its own best completion, re-solved here on the simulator's ${W.n.toLocaleString()} seasons${app.lastSolveMs ? ' (' + app.lastSolveMs + ' ms)' : ''}.`
         : `Week ${lw}: ${nLive} team${nLive === 1 ? '' : 's'} priced by the simulator's kept paths${open > nLive ? `; ${open - nLive} other${open - nLive === 1 ? '' : 's'} at 42% or better show a dash, unpriced after these locks` : ''}.${W && !live ? ' <b>The page could not reproduce the simulator\'s best path for this entry, so it is not re-solving it.</b>' : ''}`;
       el.innerHTML = strip + `
         <div class="gctl"><span class="seg">${d.winprob ? `<button data-mode="wp" class="${mode === 'wp' ? 'on' : ''}">Win %</button>` : ''}<button data-mode="own" class="${mode === 'own' ? 'on' : ''}">Field %</button></span>
           <span class="seg"><span class="muted small">sort pick by</span><button data-metric="v" class="${metric === 'v' ? 'on' : ''}">$</button><button data-metric="s" class="${metric === 's' ? 'on' : ''}">To 18</button>${live ? `<button data-metric="f" class="${metric === 'f' ? 'on' : ''}">Field left</button>` : ''}</span></div>
-        <div class="gwrap"><table class="pg"><thead><tr><th></th>${weeks.map((w, i) => i === kk
+        <div class="gwrap"><table class="pg"><thead><tr><th class="${so.by === 'a' ? 'sorted' : ''}" data-sort="a">avg<br>win${arrow('a')}</th>${weeks.map((w, i) => i === kk
           ? `<th class="live${so.by === 'm' ? ' sorted' : ''}" data-sort="m">pick<br>wk ${w}${arrow('m')}</th><th class="${so.by === 'w' + w ? 'sorted' : ''}" data-sort="w${w}">wk ${w}${arrow('w' + w)}</th>`
           : `<th class="${so.by === 'w' + w ? 'sorted' : ''}" data-sort="w${w}">wk ${w}${arrow('w' + w)}</th>`).join('')}</tr></thead>
-        <tbody>${teams.map(t => `<tr><th>${ft(t)}</th>${weeks.map((w, i) => cell(w, t, i) + (i === kk ? side(w, t) : '')).join('')}</tr>`).join('')}</tbody></table></div>
+        <tbody>${teams.map(t => { const f = fwdOf(t);
+          return `<tr><th>${ft(t)}${f ? `<span class="op">${Math.round(100 * f.a)}${f.n ? ' · ' + f.n + '×70' : ''}</span>` : ''}</th>${weeks.map((w, i) => (i === kk ? cell(w, t, i) + side(w, t) : cell(w, t, i))).join('')}</tr>`; }).join('')}</tbody></table></div>
         <div class="muted small">${foot}</div>`;
       el.querySelectorAll('.seg [data-mode]').forEach(b => b.onclick = () => { app.gridMode = b.dataset.mode; draw(); });
       el.querySelectorAll('.seg [data-metric]').forEach(b => b.onclick = () => { if (b.dataset.metric !== metric) so.by = ''; app.gridMetric = b.dataset.metric; tapSort('m'); });
       el.querySelectorAll('thead [data-sort]').forEach(b => b.onclick = () => tapSort(b.dataset.sort));
-      el.querySelectorAll('td.live.has').forEach(td => td.onclick = () => { lock.push(td.dataset.g); draw(); });
-      el.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { lock.length = +b.dataset.back; draw(); });
-      const gb = $('.gback', el); if (gb) gb.onclick = () => { lock.pop(); draw(); };
-      const gc = $('.gclear', el); if (gc) gc.onclick = () => { lock.length = 0; draw(); };
+      el.querySelectorAll('td.live.has').forEach(td => td.onclick = () => { lock[kk] = td.dataset.g.split('+'); draw(); });
+      el.querySelectorAll('td[data-lock]').forEach(td => td.onclick = () => {
+        const [i, t] = td.dataset.lock.split('|');
+        lock[i] = full(+i) ? [t] : lk(+i).concat(t);
+        draw();
+      });
+      el.querySelectorAll('td[data-unlock]').forEach(td => td.onclick = () => {
+        const [i, t] = td.dataset.unlock.split('|');
+        lock[i] = lk(+i).filter(x => x !== t); if (!lock[i].length) delete lock[i];
+        draw();
+      });
+      el.querySelectorAll('[data-unweek]').forEach(b => b.onclick = () => { delete lock[b.dataset.unweek]; draw(); });
+      const gb = $('.gback', el); if (gb) gb.onclick = () => { delete lock[Math.max(...locked)]; draw(); };
+      const gc = $('.gclear', el); if (gc) gc.onclick = () => { Object.keys(lock).forEach(i => delete lock[i]); draw(); };
       const bb = $('.gbank', el);
-      if (bb) bb.onclick = () => { const b = bookBtn(lock[0]); if (b) b.click(); };
+      if (bb) bb.onclick = () => { const b = bookBtn(lk(0).join('+')); if (b) b.click(); };
     };
     // the book's own bank button for this week's pick, rendered in the fold
     const bookBtn = g => g ? [...document.querySelectorAll('#main .detail [data-bank^="t:"]')]
       .find(b => pkey(b.dataset.bank.slice(2)) === pkey(g)) : null;
-    const bankHtml = lk => {
-      if (!lk.length || outOf(c, se.id)) return '';
+    const bankHtml = g => {
+      if (!g || outOf(c, se.id)) return '';
       const cur = c.st.picks[se.id];
-      if (cur && pkey(label(c.doc, cur.key)) === pkey(lk[0])) return `<span class="muted small">${esc(lk[0])} is banked for week ${weeks[0]}.</span>`;
-      return bookBtn(lk[0]) ? `<button class="btn small gbank">Bank ${esc(lk[0])} for week ${weeks[0]}</button>`
-        : `<span class="muted small">${esc(lk[0])} is not one of the book's options for this entry, so it cannot be banked here.</span>`;
+      if (cur && pkey(label(c.doc, cur.key)) === pkey(g)) return `<span class="muted small">${esc(g)} is banked for week ${weeks[0]}.</span>`;
+      return bookBtn(g) ? `<button class="btn small gbank">Bank ${esc(g)} for week ${weeks[0]}</button>`
+        : `<span class="muted small">${esc(g)} is not one of the book's options for this entry, so it cannot be banked here.</span>`;
     };
     draw();
   }

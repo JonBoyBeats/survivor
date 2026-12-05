@@ -47,16 +47,17 @@
     return { doc, n, nh, nw, L, wins, pay, left, full, plays, weeks: doc.weeks, T: doc.teams };
   }
 
-  // the beam from a fixed prefix; `only` restricts the first free week to
-  // the groups holding that team
-  function beam(W, used, prefix, only) {
-    const d = W.doc, kk = prefix.length;
-    let sp0 = 1;
-    prefix.forEach((g, k) => g.split('+').forEach(t => { sp0 *= d.p[W.weeks[k]][t]; }));
-    let paths = [[prefix.slice(), sp0]];
-    for (let k = kk; k < W.L; k++) {
-      const w = W.weeks[k], p = d.p[w] || {};
-      const opts = W.T.filter(t => !used.has(t) && W.plays[k].has(t) && (p[t] || 0) >= d.floor);
+  // the beam under the locks: `fixed[k]` the teams week k must hold (one
+  // for a single week, one or two for a doubles week), and a locked team
+  // comes off every other week; with nothing locked it is the run's beam
+  function beam(W, used, fixed) {
+    const d = W.doc, req = k => (fixed && fixed[k]) || [];
+    const reserved = new Set();
+    (fixed || []).forEach(r => (r || []).forEach(t => reserved.add(t)));
+    let paths = [[[], 1]];
+    for (let k = 0; k < W.L; k++) {
+      const w = W.weeks[k], p = d.p[w] || {}, r = req(k);
+      const opts = W.T.filter(t => !used.has(t) && W.plays[k].has(t) && (p[t] || 0) >= d.floor && (!reserved.has(t) || r.includes(t)));
       const nxt = [];
       for (const [path, sp] of paths) {
         const taken = new Set();
@@ -65,12 +66,12 @@
         if (d.kw[k] === 2) {
           for (let i = 0; i < o.length; i++) for (let j = i + 1; j < o.length; j++) {
             if (d.opp[w][o[i]] === o[j]) continue;
-            if (k === kk && only && o[i] !== only && o[j] !== only) continue;
+            if (r.length && !r.every(t => t === o[i] || t === o[j])) continue;
             nxt.push([path.concat(o[i] + '+' + o[j]), sp * p[o[i]] * p[o[j]]]);
           }
         } else {
           for (const t of o) {
-            if (k === kk && only && t !== only) continue;
+            if (r.length && !r.every(x => x === t)) continue;
             nxt.push([path.concat(t), sp * p[t]]);
           }
         }
@@ -119,30 +120,39 @@
     return top ? price(W, top) : null;
   }
 
-  // THE PICK COLUMN: for every team the entry can still take in the first
-  // free week, its best completion, solved on its own beam
-  function column(W, used, prefix) {
-    const kk = prefix.length;
-    if (kk >= W.L) return { best: price(W, prefix), teams: {} };
+  // THE PICK COLUMN: the earliest week the locks leave open, every team the
+  // entry can still take there priced on its own best completion under the
+  // locks; with every week locked, the locked path priced alone
+  function column(W, used, fixed) {
+    const req = k => (fixed && fixed[k]) || [];
+    let kk = 0;
+    while (kk < W.L && req(kk).length >= W.doc.kw[kk]) kk++;
+    if (kk >= W.L) {
+      const path = W.weeks.map((w, k) => req(k).join('+'));
+      const ok = beam(W, used, fixed).length > 0;
+      return { kk, best: ok ? price(W, path) : null, teams: {} };
+    }
     const w = W.weeks[kk], p = W.doc.p[w] || {};
-    const taken = new Set();
-    prefix.forEach(g => g.split('+').forEach(t => taken.add(t)));
+    const reserved = new Set();
+    (fixed || []).forEach(r => (r || []).forEach(t => reserved.add(t)));
     const teams = {};
     let top = null;
     for (const t of W.T) {
-      if (used.has(t) || taken.has(t) || !W.plays[kk].has(t) || (p[t] || 0) < W.doc.floor) continue;
-      const b = best(W, beam(W, used, prefix, t));
+      if (used.has(t) || reserved.has(t) || !W.plays[kk].has(t) || (p[t] || 0) < W.doc.floor) continue;
+      const f2 = W.weeks.map((x, k) => req(k).slice());
+      f2[kk].push(t);
+      const b = best(W, beam(W, used, f2));
       if (!b) continue;
       teams[t] = b;
       if (!top || b.rank > top.rank) top = b;
     }
-    return { best: top, teams };
+    return { kk, best: top, teams };
   }
 
   // THE CHECK: the unlocked beam, exactly as the run solved it, must find
   // the run's best path and its price to the cent
   function check(W, entry) {
-    const paths = beam(W, new Set(entry.used), [], null);
+    const paths = beam(W, new Set(entry.used), null);
     const b = best(W, paths), o = entry.options[0];
     const same = b && W.weeks.every((w, k) => b.p[k] === o.path[String(w)]);
     return { ok: !!(same && Math.round(100 * b.pay) === Math.round(100 * o.pay)), got: b, want: o };

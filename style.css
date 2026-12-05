@@ -188,6 +188,9 @@ table.pg td.lo, table.pg td.bye { color: var(--muted); opacity: .55; }
 table.pg td.past { opacity: .45; } table.pg td.gone { color: var(--muted); opacity: .4; }
 table.pg td.lk { background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
 table.pg td.live { background: var(--sel); min-width: 74px; }
+table.pg td .op, table.pg tbody th .op { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+table.pg td.tap { cursor: pointer; } table.pg td.tap:hover { outline: 1px solid var(--accent); outline-offset: -1px; }
+table.pg td.lk .op { color: inherit; opacity: .8; }
 table.pg td.live.has { cursor: pointer; } table.pg td.live.has:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
 table.pg td.live .lv { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
 table.pg td.live .lb { display: block; font-size: 10px; color: var(--muted); }
