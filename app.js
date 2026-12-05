@@ -880,6 +880,7 @@
         <div class="slock">${locked.length ? locked.map(i => `<button class="lchip" data-unweek="${i}">wk ${weeks[i]} <b>${ft(lk(i).join('+'))}</b></button>`).join('<span class="arr">·</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column, or any week\'s cell.</span>'}</div>
         ${best ? `<div class="sbest"><span class="muted small">${locked.length ? 'Best completion' : 'Best path'}</span> <span class="path">${best.p.map((g, i) => full(i) ? ft(g) : '<b>' + ft(g) + '</b>').join(' ')}</span></div>
           <div class="snum"><span><b>${money(best.v)}</b>${best.se ? ' <span class="se">±$' + gap(best.se) + '</span>' : ''} expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small"><b>No path goes through these locks.</b> Tap a locked cell or chip to free it.</div>'}
+        ${vsBest(best, locked)}
         <div class="sbtn">${locked.length ? '<button class="btn small ghost gback">Back a week</button> <button class="btn small ghost gclear">Clear</button>' : ''} ${bankHtml(full(0) ? lk(0).join('+') : '')}</div></div>`;
       const nLive = Object.keys(R.teams).length;
       const open = kk < weeks.length ? pool.filter(t => lockedAt[t] === undefined && (wp[lw] || {})[t] >= floor).length : 0;
@@ -914,6 +915,18 @@
       const gc = $('.gclear', el); if (gc) gc.onclick = () => { Object.keys(lock).forEach(i => delete lock[i]); draw(); };
       const bb = $('.gbank', el);
       if (bb) bb.onclick = () => { const b = bookBtn(lk(0).join('+')); if (b) b.click(); };
+    };
+    // THE LOCKED PATH AGAINST THE UNLOCKED BEST (D392), on every season with
+    // the paired standard error; a gap under two of them is a coin flip
+    const vsBest = (b, locked) => {
+      if (!live || !locked.length || !b || !b.p || b.p.length !== weeks.length) return '';
+      const ub = weeks.map(w => top.path[String(w)]);
+      if (b.p.every((g, i) => pkey(g) === pkey(ub[i]))) return '<div class="vsb muted small">vs best: the same path</div>';
+      const key = 'vs|' + k0 + '|' + b.p.join(',');
+      const r = app.cols[key] = app.cols[key] || SimEngine.paired(W, b.p, ub);
+      const z = r.se > 0 ? r.d / r.se : 0;
+      const word = z >= 2 ? 'better' : z <= -2 ? 'worse' : 'coin flip';
+      return `<div class="vsb small">vs best: <b>${r.d >= 0 ? '+' : '−'}${money(Math.abs(r.d))}</b> <span class="se">± ${money(r.se)}</span> · <b>${word}</b> <span class="muted">on all ${W.n.toLocaleString()} seasons</span></div>`;
     };
     // the book's own bank button for this week's pick, rendered in the fold
     const bookBtn = g => g ? [...document.querySelectorAll('#main .detail [data-bank^="t:"]')]

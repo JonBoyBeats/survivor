@@ -158,6 +158,35 @@
     return { ok: !!(same && Math.round(100 * b.pay) === Math.round(100 * o.pay)), got: b, want: o };
   }
 
-  const api = { load, beam, price, best, column, check };
+  // TWO PATHS SET AGAINST EACH OTHER ON EVERY SEASON (D392): the mean of
+  // their payout difference over both halves and its paired standard error,
+  // so a gap that one half's noise makes is not read as a better path
+  function payouts(W, path, h) {
+    const nw = W.nw[h], L = W.L, pay = W.pay[h], out = new Float64Array(W.nh[h]);
+    let alive = W.full[h].slice(), next = new Uint32Array(nw);
+    for (let k = 0; k <= L; k++) {
+      if (k < L) {
+        next.set(alive);
+        for (const t of path[k].split('+')) { const m = W.wins[k][t][h]; for (let i = 0; i < nw; i++) next[i] &= m[i]; }
+      } else next.fill(0);
+      for (let i = 0; i < nw; i++) {
+        let dead = alive[i] & ~next[i];
+        while (dead) { const j = 32 * i + 31 - Math.clz32(dead & -dead); dead &= dead - 1; out[j] = pay[k][j]; }
+      }
+      const t = alive; alive = next; next = t;
+    }
+    return out;
+  }
+  function paired(W, a, b) {
+    let n = 0, s = 0, sq = 0;
+    for (const h of [0, 1]) {
+      const x = payouts(W, a, h), y = payouts(W, b, h);
+      for (let j = 0; j < x.length; j++) { const d = x[j] - y[j]; s += d; sq += d * d; n++; }
+    }
+    const m = s / n;
+    return { d: m, se: Math.sqrt(Math.max(sq / n - m * m, 0) * n / (n - 1) / n) };
+  }
+
+  const api = { load, beam, price, best, column, check, paired };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SimEngine = api;
 })(typeof window !== 'undefined' ? window : this);
