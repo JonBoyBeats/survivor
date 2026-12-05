@@ -425,6 +425,7 @@
     app.sel[doc.slug] = sel;
     sec.querySelectorAll('.elist li[data-id]').forEach(li => li.classList.toggle('sel', li.dataset.id === sel));
     detail(c, sel);
+    simView(c, sel);
     tabs();
   }
 
@@ -576,7 +577,6 @@
       <div class="opts" style="--n:3"><div class="orow ohead"><div>Week ${doc.week}</div>
       <div class="num">Worth wk ${H}</div><div class="num">Reach wk ${H}</div><div class="num">Left ${H}–${H2}</div></div>
       ${hidden}${rows || '<p class="muted small">None of the teams you are considering is an option for this entry.</p>'}</div></div>`;
-    simPanel(c, e, best, box);
     box.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => {
       c.history.push({ id, prev: st.picks[id] ? st.picks[id].key : undefined });
       c.vals = c.vals || {}; c.vals[id] = +b.dataset.val;
@@ -592,54 +592,269 @@
     });
   }
 
-  /* THE PER-ENTRY SIMULATOR BESIDE THE BOOK (D374): the entry's paths to
-   * week 18 priced against a field that picks entry by entry, read only.
-   * It says whether it agrees with the book's best option this week and,
-   * where it does not, what it makes of the book's pick; nothing in the
-   * book's own prices moves. */
-  async function simPanel(c, e, best, box) {
-    const doc = c.doc;
+  /* THE SIMULATOR IS THE PRICE (D388). One screen per contest: a chip per
+   * entry of ours, then the entry's path grid, weeks across and the teams it
+   * has left down the side, locked a week at a time with the week 18
+   * reading of every choice in the next column. The book's value-map prices
+   * sit folded under it and speak up only where the two disagree by more
+   * than the noise (bookFlag). Read off the banked simulator file; nothing
+   * here re-prices anything. */
+  const pkey = t => String(t).split('+').sort().join('+');
+  async function simDoc(doc) {
     const row = (app.sims || []).find(r => r.season === doc.season && r.week === doc.week && r.slug === doc.slug);
-    if (!row) return;
+    if (!row) return null;
     app.simDocs = app.simDocs || {};
-    let d = app.simDocs[row.file];
+    if (!app.simDocs[row.file]) {
+      try { app.simDocs[row.file] = await (await fetch('data/sim/' + row.file, { cache: 'no-cache' })).json(); }
+      catch (err) { return null; }
+    }
+    return app.simDocs[row.file];
+  }
+  // THE SEASONS BESIDE IT (D388), decoded once per contest; null where the
+  // run wrote none, and the grid then reads the kept paths alone
+  async function simWorlds(doc) {
+    const row = (app.sims || []).find(r => r.season === doc.season && r.week === doc.week && r.slug === doc.slug);
+    if (!row || !row.worlds || !window.SimEngine) return null;
+    app.simWorlds = app.simWorlds || {};
+    if (app.simWorlds[row.worlds] === undefined) {
+      try {
+        const buf = new Uint8Array(await (await fetch('data/sim/' + row.worlds, { cache: 'no-cache' })).arrayBuffer());
+        const txt = buf[0] === 0x1f && buf[1] === 0x8b
+          ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+          : new TextDecoder().decode(buf);
+        app.simWorlds[row.worlds] = SimEngine.load(JSON.parse(txt));
+      } catch (err) { app.simWorlds[row.worlds] = null; }
+    }
+    return app.simWorlds[row.worlds];
+  }
+  /* THE ONE ATTENTION FLAG: the book's pick this week (the banked one, else
+   * its best option) is not the simulator's, AND the simulator's best path
+   * beats the best path opening on the book's pick by more than two standard
+   * errors of the paired difference (the same seasons, so their shared luck
+   * cancels), AND by at least 3% of the best path's worth, so a gap that is
+   * certain but trivially small stays quiet. Also raised where the
+   * simulator kept no path opening on the book's pick at all. */
+  function bookFlag(se, bookPick, wk) {
+    if (!bookPick || !se || !se.options.length) return null;
+    const top = se.options[0], sim = top.path[wk];
+    if (pkey(sim) === pkey(bookPick)) return null;
+    const bt = Object.entries(se.by_team || {}).find(([t]) => pkey(t) === pkey(bookPick));
+    if (!bt) return { book: bookPick, sim, none: true };
+    const g = top.pay - bt[1].pay, s = bt[1].se_vs_best;
+    return g > 2 * s && g >= 0.03 * top.pay ? { book: bookPick, sim, gap: g, se: s } : null;
+  }
+  function bookPickOf(c, id, rows) {
+    const p = c.st.picks[id];
+    if (p) return { pick: label(c.doc, p.key).replace(' (one path)', ''), banked: true };
+    const r = rows.find(x => x.entry.id === id);
+    return r && r.best ? { pick: r.best.pick, banked: false } : null;
+  }
+  function flagText(f, bp) {
+    const who = bp && bp.banked ? 'Banked in the book' : 'The book says';
+    return f.none
+      ? `${who} <b>${esc(f.book)}</b>, the simulator says <b>${esc(f.sim)}</b>; it kept no path opening on ${esc(f.book)}.`
+      : `${who} <b>${esc(f.book)}</b>, the simulator says <b>${esc(f.sim)}</b>: +${money(f.gap)} on the simulator's pricing, ${(f.gap / f.se).toFixed(1)} standard errors.`;
+  }
+
+  async function simView(c, sel) {
+    const { doc, book, st } = c;
+    const view = $('#main .simview');
+    if (!view) return;
+    const d = await simDoc(doc);
+    if (!view.isConnected || app.cur !== doc.slug) return;
     if (!d) {
-      try { d = app.simDocs[row.file] = await (await fetch('data/sim/' + row.file, { cache: 'no-cache' })).json(); }
-      catch (err) { return; }
+      view.innerHTML = '<div class="note">No simulator file for this contest this week; the book\'s prices are open below.</div>';
+      $('#main .bookfold').open = true;
+      return;
     }
-    const se = d.entries.find(x => x.id === e.id);
-    if (!se || !se.options.length || !box.isConnected) return;
-    const wk = String(doc.week), top = se.options[0];
-    const key = t => t.split('+').sort().join('+');
-    const simPick = top.path[wk];
-    let verdict = '';
-    if (best) {
-      const bt = Object.entries(se.by_team).find(([t]) => key(t) === key(best.pick));
-      verdict = key(simPick) === key(best.pick)
-        ? `<div class="sagree">Book and simulator agree: <b>${esc(simPick)}</b>.</div>`
-        : bt ? `<div class="sdiff">Disagree: book says <b>${esc(best.pick)}</b>, simulator says <b>${esc(simPick)}</b> (+${money(top.pay - bt[1].pay)} ±${money(bt[1].se_vs_best)} on its own pricing).</div>`
-          : `<div class="sdiff">Disagree: book says <b>${esc(best.pick)}</b>, simulator says <b>${esc(simPick)}</b>; it kept no path opening on ${esc(best.pick)}.</div>`;
-    }
+    const wk = String(doc.week);
+    const rows = st.worthNow();
+    const ents = d.entries.filter(x => x.options && x.options.length);
+    if (!ents.some(x => x.id === sel)) sel = ents[0] ? ents[0].id : sel;
+    app.simSel = app.simSel || {};
+    if (app.simSel[doc.slug] && ents.some(x => x.id === app.simSel[doc.slug]) && !book.entries.some(e => e.id === sel)) sel = app.simSel[doc.slug];
+    const chips = ents.map(x => {
+      const o = x.options[0], gone = outOf(c, x.id), bp = bookPickOf(c, x.id, rows);
+      const f = gone ? null : bookFlag(x, bp && bp.pick, wk);
+      return `<button class="echip${x.id === sel ? ' sel' : ''}${gone === 'lost' ? ' out' : ''}" data-id="${esc(x.id)}">
+        <span class="en">${esc(x.name)}${f ? ' <span class="flagdot" title="the book disagrees">!</span>' : ''}</span>
+        <span class="ep">${esc(o.path[wk])}</span>
+        <span class="ev">${money(o.pay)} · ${pct(o.survive)} to 18</span>
+        ${bp && bp.banked ? `<span class="eb">banked ${esc(bp.pick)}${gone ? ' · ' + gone : ''}</span>` : ''}</button>`;
+    }).join('');
+    const se = ents.find(x => x.id === sel);
+    if (!se) { view.innerHTML = '<div class="note">No entry of ours has a path in the simulator.</div>'; return; }
+    const bp = bookPickOf(c, se.id, rows);
+    const f = outOf(c, se.id) ? null : bookFlag(se, bp && bp.pick, wk);
+    view.innerHTML = `<div class="echips">${chips}</div>
+      ${f ? `<div class="flag">${flagText(f, bp)} <a href="#" class="openbook">Open the book</a></div>` : ''}
+      <div class="pgrid"></div>
+      <details class="sfold"><summary>Alternative paths</summary>${simAlts(d, se)}</details>
+      ${d.joint && d.joint.paths && d.joint.paths.length > 1 ? `<details class="sfold"><summary>Our ${d.joint.paths.length} entries priced together</summary>${simJoint(d, se, ftOf())}</details>` : ''}
+      <details class="sfold"><summary>How to read this</summary>${simHow(d)}</details>`;
+    view.querySelectorAll('.echip').forEach(b => b.onclick = () => {
+      app.sel[doc.slug] = app.simSel[doc.slug] = b.dataset.id; paint(c);
+    });
+    const ob = $('.openbook', view);
+    if (ob) ob.onclick = ev => { ev.preventDefault(); const bf = $('#main .bookfold'); bf.open = true; bf.scrollIntoView(); };
+    const W = await simWorlds(doc);
+    if (!view.isConnected) return;
+    pathGrid($('.pgrid', view), c, d, se, W);
+  }
+  const ftOf = () => { const FO = focus(); return t => String(t).split('+').map(x => FO.has(x) ? `<span class="focus">${esc(x)}</span>` : esc(x)).join('+'); };
+
+  function simAlts(d, se) {
+    const top = se.options[0], ft = ftOf();
     const weeks = Object.keys(top.path).map(Number).sort((a, b) => a - b);
-    const FO = focus();
-    const ft = t => String(t).split('+').map(x => FO.has(x) ? `<span class="focus">${esc(x)}</span>` : esc(x)).join('+');
     const rows = se.options.map((o, i) => `<tr><td>${i ? 'alt ' + i : 'best'}</td>
       <td class="path">${weeks.map(w => (o.diverges !== null && w >= o.diverges && i ? '<b>' : '') + ft(o.path[w]) + (o.diverges !== null && w >= o.diverges && i ? '</b>' : '')).join(' ')}</td>
-      <td class="num">${money(o.pay)} <span class="se">±${money(o.se)}</span>${i ? '<div class="se">−' + money(top.pay - o.pay) + ' ±' + money(o.se_vs_best) + '</div>' : ''}</td>
-      <td class="num">${pct(o.survive)}</td><td class="num">${pct(o.alone)}</td><td class="num">${pct(o.split)}</td>
-      <td class="num">${i && o.diverges !== null ? 'wk ' + o.diverges : ''}</td></tr>`).join('');
-    const div = document.createElement('div');
-    div.className = 'box simbox';
-    div.innerHTML = `<h3 style="margin-top:0">Simulator <span class="muted small">read only, the book's prices are its own</span></h3>
-      ${verdict}
-      <div class="tablewrap"><table><thead><tr><th></th><th>Path to week 18</th><th class="num">Expected</th><th class="num">Survives</th><th class="num">Wins alone</th><th class="num">Splits</th><th class="num">Leaves best</th></tr></thead><tbody>${rows}</tbody></table></div>
-      ${simJoint(d, e, ft)}${simFocus(se, top, FO)}
-      <p class="muted small">The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the pot share it ends with, an even split among the last ones standing, ranked on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>
-      ${se.builder && se.builder.length ? '<details class="builder"><summary><b>Path builder</b>: lock a week at a time</summary><div class="bld"></div></details>' : ''}
-      ${simOwn(d, weeks, ft)}`;
-    box.appendChild(div);
-    const bld = $('.bld', div);
-    if (bld) pathBuilder(bld, se, weeks, ft, box);
+      <td class="num">${money(o.pay)} <span class="se">±${money(o.se)}</span>${i ? '<div class="se">' + (top.pay >= o.pay ? '−' : '+') + money(Math.abs(top.pay - o.pay)) + ' ±' + money(o.se_vs_best) + '</div>' : ''}</td>
+      <td class="num">${pct(o.survive)}</td><td class="num">${pct(o.alone)}</td><td class="num">${pct(o.split)}</td></tr>`).join('');
+    const one = d.joint && d.joint.paths && d.joint.paths.length === 1 ? simJoint(d, se, ft) : '';
+    return `<div class="tablewrap"><table><thead><tr><th></th><th>Path to week 18</th><th class="num">Expected</th><th class="num">To 18</th><th class="num">Alone</th><th class="num">Splits</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${one}${simFocus(se, top, focus())}`;
+  }
+  function simHow(d) {
+    return `<p class="muted small">Every number here is the per-entry simulator's. The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the share of the pot it ends with, split evenly among the last ones standing, chosen on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>
+      <p class="muted small">The grid: weeks across, down the side only the teams this entry has not used. Each cell is the team's chance to win that week, or the share of the field the simulator has taking it (the toggle). Under 42% to win is greyed: the simulator never plays it. The column marked <b>pick</b> is the next week to lock: each team in it shows what the entry is worth if it takes that team then, with the best completion of the weeks after, and its chance to be alive after week 18. Tap one to lock it; tap a locked week to go back to it. The strip on top is the locked weeks, the best completion and its numbers.</p>
+      <p class="muted small">Where the simulator wrote its seasons beside its file, the page re-solves the pick column itself after every lock: each team the entry can take that week at 42% or better, with the best completion of the weeks after it found the way the simulator finds it (the paths most likely to survive, the best of them chosen on half the seasons and priced on the other half). Each cell is that completion's expected payout, its chance to be alive after week 18, and how many of the field are alive with it then, in the seasons it is. The strip carries the top of the column as sorted, with the standard error of its payout: two teams closer than about two standard errors are a tie. Before it re-solves anything the page checks that it finds the simulator's own best path at its price to the cent; where it cannot, or where no seasons were written, the column reads the ${d.entries[0] && d.entries[0].builder ? d.entries[0].builder.length : 200} best paths the simulator kept per entry, and a dash is a team none of them plays after your locks, unpriced rather than bad.</p>
+      <p class="muted small">The book's value-map prices are folded under all this. They show here only as the flag, when the book's pick is not the simulator's and the simulator's best beats it by more than two standard errors and by at least 3% of the best's worth.</p>`;
+  }
+
+  /* THE PATH GRID. Locks live in this tab only, per entry. With the
+   * run's seasons (W) the pick column is the simulator re-solved after the
+   * locks, every team the entry can take priced on its own best completion;
+   * without them, or where the page cannot reproduce the run's best path
+   * (the check below), it reads the kept paths alone and says so. */
+  function pathGrid(el, c, d, se, W) {
+    const k0 = c.doc.slug + '|' + se.id;
+    app.locks = app.locks || {};
+    app.cols = app.cols || {};
+    const lock = app.locks[k0] = app.locks[k0] || [];
+    const top = se.options[0];
+    const weeks = Object.keys(top.path).map(Number).sort((a, b) => a - b);
+    const wp = d.winprob || {}, own = d.field_ownership || {}, floor = d.floor || 0;
+    const ft = ftOf();
+    const used = new Set(se.used || []);
+    // the page's own check: the unlocked solve must find the run's best path at its price
+    let live = !!W;
+    if (W) {
+      const ck = 'check|' + k0;
+      if (app.cols[ck] === undefined) app.cols[ck] = SimEngine.check(W, se).ok;
+      live = app.cols[ck];
+    }
+    // the next column and the best completion, after the locks
+    const readout = () => {
+      const kk = lock.length;
+      if (live) {
+        const key = k0 + '|' + lock.join(',');
+        const col = app.cols[key];
+        if (!col) return null;
+        const teams = {};
+        Object.entries(col.teams).forEach(([t, x]) => { teams[t] = { g: x.p[kk], p: x.p, v: x.pay, se: x.se, s: x.s, f: x.with }; });
+        const b = col.best;
+        return { teams, best: kk < weeks.length ? null : b ? { p: b.p, v: b.pay, se: b.se, s: b.s, f: b.with } : null };
+      }
+      const fit = (se.builder || []).filter(x => lock.every((t, i) => x.p[i] === t));
+      const teams = {};
+      if (kk < weeks.length) fit.forEach(x => x.p[kk].split('+').forEach(t => { if (!teams[t]) teams[t] = { g: x.p[kk], v: x.v, s: x.s, f: null }; }));
+      return { teams, best: fit[0] ? { p: fit[0].p, v: fit[0].v, s: fit[0].s, f: null } : null };
+    };
+    const draw = () => {
+      const bar = $('.top');
+      if (bar) document.documentElement.style.setProperty('--toph', bar.offsetHeight + 'px');
+      const mode = app.gridMode || (d.winprob ? 'wp' : 'own');
+      const metric = app.gridMetric || 'v';
+      const kk = lock.length, lw = weeks[kk];
+      const ro = readout();
+      if (!ro) {
+        // solve after the paint, so the tap answers at once
+        const key = k0 + '|' + lock.join(','), want = lock.slice();
+        setTimeout(() => {
+          const t0 = performance.now();
+          app.cols[key] = SimEngine.column(W, used, want);
+          app.lastSolveMs = Math.round(performance.now() - t0);
+          if (el.isConnected && lock.join(',') === want.join(',')) draw();
+        }, 20);
+      }
+      const R = ro || { teams: {}, best: null };
+      const lockedAt = {};
+      lock.forEach((g, i) => g.split('+').forEach(t => { lockedAt[t] = weeks[i]; }));
+      const all = new Set();
+      weeks.forEach(w => { Object.keys(wp[w] || {}).forEach(t => all.add(t)); Object.keys(own[w] || {}).forEach(t => all.add(t)); });
+      (se.builder || []).forEach(x => x.p.forEach(g => g.split('+').forEach(t => all.add(t))));
+      const mv = x => metric === 's' ? x.s : metric === 'f' ? -(x.f === null ? 1e9 : x.f) : x.v;
+      const teams = [...all].filter(t => !used.has(t)).sort((a, b) => {
+        const la = R.teams[a], lb = R.teams[b];
+        if (la && lb) return mv(lb) - mv(la);
+        if (la || lb) return la ? -1 : 1;
+        const pa = lockedAt[a] !== undefined, pb = lockedAt[b] !== undefined;
+        if (pa !== pb) return pa ? -1 : 1;
+        return ((wp[lw] || {})[b] || 0) - ((wp[lw] || {})[a] || 0) || a.localeCompare(b);
+      });
+      const base = (w, t) => {
+        if (mode === 'wp') {
+          const p = (wp[w] || {})[t];
+          return p === undefined ? ['bye', 'bye'] : [Math.round(100 * p), p < floor ? 'lo' : ''];
+        }
+        const v = (own[w] || {})[t];
+        return [v === undefined ? '0' : v >= 10 ? v.toFixed(0) : v.toFixed(1), !v ? 'lo' : ''];
+      };
+      const fnum = f => f === null || f === undefined ? '' : f.toFixed(f >= 10 ? 0 : 1);
+      const cell = (w, t, i) => {
+        if (lockedAt[t] === w) return `<td class="lk" data-back="${i}">${base(w, t)[0]}</td>`;
+        if (lockedAt[t] !== undefined && w > lockedAt[t]) return '<td class="gone">·</td>';
+        const [v, cls] = base(w, t);
+        if (i === kk) {
+          const x = R.teams[t];
+          if (!ro) return `<td class="live busy"><span class="lv">…</span><span class="lb">${v}</span></td>`;
+          if (!x) return `<td class="live none"><span class="lv">—</span><span class="lb">${v}</span></td>`;
+          const pair = x.g.includes('+') ? '<span class="lb">+' + esc(x.g.split('+').filter(y => y !== t).join('')) + '</span>' : '';
+          const main = metric === 's' ? pct(x.s) : metric === 'f' ? fnum(x.f) + ' left' : money(x.v);
+          const sub = [metric === 'v' ? '' : money(x.v), metric === 's' ? '' : pct(x.s), metric === 'f' || x.f === null ? '' : fnum(x.f) + ' left'].filter(Boolean).join(' · ');
+          return `<td class="live has" data-g="${esc(x.g)}"><span class="lv">${main}</span><span class="lb">${sub}</span>${pair}</td>`;
+        }
+        return `<td class="${cls}${i < kk ? ' past' : ''}">${v}</td>`;
+      };
+      // the strip carries the top of the pick column as it is sorted
+      const lead = teams.find(t => R.teams[t]);
+      const best = lead && R.teams[lead].p ? R.teams[lead] : R.best;
+      const strip = `<div class="strip">
+        <div class="slock">${lock.length ? lock.map((g, i) => `<button class="lchip" data-back="${i}">wk ${weeks[i]} <b>${ft(g)}</b></button>`).join('<span class="arr">→</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column.</span>'}</div>
+        ${best ? `<div class="sbest"><span class="muted small">${lock.length ? 'Best completion' : 'Best path'}</span> <span class="path">${best.p.map((g, i) => i < kk ? ft(g) : '<b>' + ft(g) + '</b>').join(' ')}</span></div>
+          <div class="snum"><span><b>${money(best.v)}</b>${best.se ? ' <span class="se">±$' + gap(best.se) + '</span>' : ''} expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small">No path goes this way.</div>'}
+        <div class="sbtn">${lock.length ? '<button class="btn small ghost gback">Back a week</button> <button class="btn small ghost gclear">Clear</button>' : ''} ${bankHtml(lock)}</div></div>`;
+      const nLive = Object.keys(R.teams).length;
+      const open = kk < weeks.length ? teams.filter(t => lockedAt[t] === undefined && (wp[lw] || {})[t] >= floor).length : 0;
+      const foot = kk >= weeks.length ? 'Every week is locked.'
+        : live ? `Week ${lw}: every team the entry can take at 42% or better is priced on its own best completion, re-solved here on the simulator's ${W.n.toLocaleString()} seasons${app.lastSolveMs ? ' (' + app.lastSolveMs + ' ms)' : ''}.`
+        : `Week ${lw}: ${nLive} team${nLive === 1 ? '' : 's'} priced by the simulator's kept paths${open > nLive ? `; ${open - nLive} other${open - nLive === 1 ? '' : 's'} at 42% or better show a dash, unpriced after these locks` : ''}.${W && !live ? ' <b>The page could not reproduce the simulator\'s best path for this entry, so it is not re-solving it.</b>' : ''}`;
+      el.innerHTML = strip + `
+        <div class="gctl"><span class="seg">${d.winprob ? `<button data-mode="wp" class="${mode === 'wp' ? 'on' : ''}">Win %</button>` : ''}<button data-mode="own" class="${mode === 'own' ? 'on' : ''}">Field %</button></span>
+          <span class="seg"><span class="muted small">sort pick by</span><button data-metric="v" class="${metric === 'v' ? 'on' : ''}">$</button><button data-metric="s" class="${metric === 's' ? 'on' : ''}">To 18</button>${live ? `<button data-metric="f" class="${metric === 'f' ? 'on' : ''}">Field left</button>` : ''}</span></div>
+        <div class="gwrap"><table class="pg"><thead><tr><th></th>${weeks.map((w, i) => `<th class="${i === kk ? 'live' : ''}"${i < kk ? ` data-back="${i}"` : ''}>${i === kk ? 'pick<br>' : ''}wk ${w}</th>`).join('')}</tr></thead>
+        <tbody>${teams.map(t => `<tr><th>${ft(t)}</th>${weeks.map((w, i) => cell(w, t, i)).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="muted small">${foot}</div>`;
+      el.querySelectorAll('.seg [data-mode]').forEach(b => b.onclick = () => { app.gridMode = b.dataset.mode; draw(); });
+      el.querySelectorAll('.seg [data-metric]').forEach(b => b.onclick = () => { app.gridMetric = b.dataset.metric; draw(); });
+      el.querySelectorAll('td.live.has').forEach(td => td.onclick = () => { lock.push(td.dataset.g); draw(); });
+      el.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { lock.length = +b.dataset.back; draw(); });
+      const gb = $('.gback', el); if (gb) gb.onclick = () => { lock.pop(); draw(); };
+      const gc = $('.gclear', el); if (gc) gc.onclick = () => { lock.length = 0; draw(); };
+      const bb = $('.gbank', el);
+      if (bb) bb.onclick = () => { const b = bookBtn(lock[0]); if (b) b.click(); };
+    };
+    // the book's own bank button for this week's pick, rendered in the fold
+    const bookBtn = g => g ? [...document.querySelectorAll('#main .detail [data-bank^="t:"]')]
+      .find(b => pkey(b.dataset.bank.slice(2)) === pkey(g)) : null;
+    const bankHtml = lk => {
+      if (!lk.length || outOf(c, se.id)) return '';
+      const cur = c.st.picks[se.id];
+      if (cur && pkey(label(c.doc, cur.key)) === pkey(lk[0])) return `<span class="muted small">${esc(lk[0])} is banked for week ${weeks[0]}.</span>`;
+      return bookBtn(lk[0]) ? `<button class="btn small gbank">Bank ${esc(lk[0])} for week ${weeks[0]}</button>`
+        : `<span class="muted small">${esc(lk[0])} is not one of the book's options for this entry, so it cannot be banked here.</span>`;
+    };
+    draw();
   }
 
   /* OUR ENTRIES PRICED TOGETHER (D381): the contest's joint solve, our whole
@@ -694,49 +909,6 @@
     const like = bt.filter(([k, v]) => !k.split('+').some(x => FO.has(x)) && top.pay - v.pay <= Math.max(v.se_vs_best, 1e-6))
       .sort((a, b) => b[1].pay - a[1].pay).slice(0, 3).map(([k]) => esc(k));
     return `<div class="small">Focus: ${f}${like.length ? ` · <span class="likethis">numbers like this</span> outside your focus: ${like.join(', ')}` : ''}</div>`;
-  }
-
-  /* THE FIELD'S PICKS BY WEEK (D381): the per-entry pick model's full
-   * distributions summed over every simulated surviving entry, the
-   * ownership the simulator prices against. */
-  function simOwn(d, weeks, ft) {
-    const o = d.field_ownership;
-    if (!o) return '';
-    const rows = weeks.map(w => `<tr><td>wk ${w}</td><td class="small">${Object.entries(o[String(w)] || {}).slice(0, 6).map(([t, v]) => ft(t) + ' ' + v.toFixed(1) + '%').join(' · ')}</td></tr>`).join('');
-    return `<details><summary class="small">The field's picks by week, as the simulator plays them</summary><div class="tablewrap"><table><tbody>${rows}</tbody></table></div>
-      <p class="muted small">Each alive entry's full pick distribution from the per-entry pick model, summed over the entries still alive in every simulated season; the share of the field alive going into the week, per pick.</p></details>`;
-  }
-
-  /* THE PATH BUILDER (D381): the entry's best paths, filtered as weeks are
-   * locked; every choice shows its best completion, its value and its
-   * chance to reach week 18. Bank sends this week's pick to the book. */
-  function pathBuilder(el, se, weeks, ft, box) {
-    const lock = [];
-    const draw = () => {
-      const fit = se.builder.filter(x => lock.every((t, k) => x.p[k] === t));
-      const k = lock.length;
-      const best = fit[0];
-      let html = lock.map((t, i) => `<span class="path">wk ${weeks[i]} ${ft(t)}</span>`).join(' → ');
-      if (k < weeks.length && fit.length) {
-        const by = {};
-        fit.forEach(x => { if (!by[x.p[k]] || by[x.p[k]].v < x.v) by[x.p[k]] = x; });
-        const opts = Object.entries(by).sort((a, b) => b[1].v - a[1].v);
-        html += `${k ? ' → ' : ''}<select class="bsel"><option value="">wk ${weeks[k]}: choose</option>${opts.map(([t, x]) =>
-          `<option value="${esc(t)}">${esc(t)} · ${money(x.v)} · to 18 ${pct(x.s)}</option>`).join('')}</select>`;
-      }
-      if (best) html += `<div class="small">Best completion: <span class="path">${best.p.map(ft).join(' ')}</span> · ${money(best.v)} · survives to 18 in ${pct(best.s)}</div>`;
-      else html += '<div class="small muted">No kept path goes that way.</div>';
-      const btn = lock.length ? box.querySelector(`[data-bank="t:${lock[0]}"]`) : null;
-      html += `<div>${lock.length ? '<button class="btn small ghost bundo">Back a week</button> ' : ''}${btn ? `<button class="btn small bbank">Bank ${esc(lock[0])} for week ${weeks[0]}</button>` : lock.length ? `<span class="muted small">${esc(lock[0])} is not one of the book's options for this entry.</span>` : ''}</div>`;
-      el.innerHTML = html;
-      const sel = $('.bsel', el);
-      if (sel) sel.onchange = () => { if (sel.value) { lock.push(sel.value); draw(); } };
-      const u = $('.bundo', el);
-      if (u) u.onclick = () => { lock.pop(); draw(); };
-      const b = $('.bbank', el);
-      if (b) b.onclick = () => btn.click();
-    };
-    draw();
   }
 
   function act(c, what) {

@@ -152,3 +152,47 @@ tr.cur { background: var(--sel); }
 .ctabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ctabs button .n { opacity: 0.75; font-size: 11px; margin-left: 4px; }
 .ctabs .sep { flex: 0 0 8px; }
+/* the simulator-first contest screen (D388) */
+.simview { margin: 10px 0 14px; }
+.echips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.echip { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 112px;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; text-align: left; }
+.echip.sel { border-color: var(--accent); background: var(--sel); }
+.echip.out { opacity: .5; }
+.echip .en { font-size: 12px; color: var(--muted); } .echip .ep { font-weight: 700; }
+.echip .ev, .echip .eb { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.flagdot { display: inline-block; width: 14px; height: 14px; line-height: 14px; text-align: center; border-radius: 50%;
+  background: var(--warn); color: var(--panel); font-size: 10px; font-weight: 700; }
+.flag { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); border-radius: 6px; padding: 6px 10px; margin: 8px 0; font-size: 13px; }
+.flag a { color: inherit; }
+.strip { position: sticky; top: var(--toph, 46px); z-index: 3; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; margin: 8px 0; display: grid; gap: 4px; }
+.slock { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.lchip { border: 1px solid var(--accent); background: var(--sel); color: var(--ink); border-radius: 999px; padding: 1px 9px; font-size: 12px; cursor: pointer; }
+.arr { color: var(--muted); font-size: 12px; }
+.sbest .path { font-size: 13px; }
+.snum { display: flex; flex-wrap: wrap; gap: 4px 14px; font-variant-numeric: tabular-nums; } .snum b { font-size: 16px; }
+.gctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0; }
+.seg { display: inline-flex; gap: 0; align-items: center; }
+.seg .small { margin-right: 6px; }
+.seg button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.seg button + button { border-left: 0; } .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.gwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+table.pg { width: auto; min-width: 100%; }
+table.pg th, table.pg td { padding: 4px 6px; text-align: center; font-size: 12px; white-space: nowrap; }
+table.pg tbody th { text-align: left; color: var(--ink); font-weight: 650; position: sticky; left: 0; background: var(--panel); }
+table.pg thead th.live { color: var(--accent); font-weight: 700; }
+table.pg thead th[data-back] { cursor: pointer; text-decoration: underline dotted; }
+table.pg td.lo, table.pg td.bye { color: var(--muted); opacity: .55; }
+table.pg td.past { opacity: .45; } table.pg td.gone { color: var(--muted); opacity: .4; }
+table.pg td.lk { background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }
+table.pg td.live { background: var(--sel); min-width: 74px; }
+table.pg td.live.has { cursor: pointer; } table.pg td.live.has:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+table.pg td.live .lv { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+table.pg td.live .lb { display: block; font-size: 10px; color: var(--muted); }
+table.pg td.live.none .lv { color: var(--muted); font-weight: 400; }
+.sfold { margin: 6px 0; } .sfold > summary { cursor: pointer; font-size: 13px; }
+.bookfold { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+.bookfold > summary { cursor: pointer; }
+table.pg td.live.busy .lv { color: var(--muted); font-weight: 400; }
+.snum > span { white-space: nowrap; }
