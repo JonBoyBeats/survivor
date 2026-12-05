@@ -182,7 +182,8 @@ table.pg { width: auto; min-width: 100%; }
 table.pg th, table.pg td { padding: 4px 6px; text-align: center; font-size: 12px; white-space: nowrap; }
 table.pg tbody th { text-align: left; color: var(--ink); font-weight: 650; position: sticky; left: 0; background: var(--panel); }
 table.pg thead th.live { color: var(--accent); font-weight: 700; }
-table.pg thead th[data-back] { cursor: pointer; text-decoration: underline dotted; }
+table.pg thead th[data-sort] { cursor: pointer; }
+table.pg thead th.sorted { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 table.pg td.lo, table.pg td.bye { color: var(--muted); opacity: .55; }
 table.pg td.past { opacity: .45; } table.pg td.gone { color: var(--muted); opacity: .4; }
 table.pg td.lk { background: var(--accent); color: var(--accent-ink); font-weight: 700; cursor: pointer; }

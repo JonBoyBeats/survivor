@@ -784,14 +784,37 @@
       weeks.forEach(w => { Object.keys(wp[w] || {}).forEach(t => all.add(t)); Object.keys(own[w] || {}).forEach(t => all.add(t)); });
       (se.builder || []).forEach(x => x.p.forEach(g => g.split('+').forEach(t => all.add(t))));
       const mv = x => metric === 's' ? x.s : metric === 'f' ? -(x.f === null ? 1e9 : x.f) : x.v;
-      const teams = [...all].filter(t => !used.has(t)).sort((a, b) => {
-        const la = R.teams[a], lb = R.teams[b];
-        if (la && lb) return mv(lb) - mv(la);
-        if (la || lb) return la ? -1 : 1;
-        const pa = lockedAt[a] !== undefined, pb = lockedAt[b] !== undefined;
-        if (pa !== pb) return pa ? -1 : 1;
-        return ((wp[lw] || {})[b] || 0) - ((wp[lw] || {})[a] || 0) || a.localeCompare(b);
-      });
+      const pool = [...all].filter(t => !used.has(t));
+      // THE ROW ORDER IS FROZEN: only a sort tap (a week header, the pick
+      // header or a $ / To 18 / Field left button) reorders the rows; a lock,
+      // a solve or the Win % / Field % toggle keeps them where they are
+      app.sorts = app.sorts || {};
+      const so = app.sorts[k0] = app.sorts[k0] || { by: 'm', dir: 1, order: null };
+      const sval = (by, t) => {
+        if (by === 'm') { const x = R.teams[t]; return x ? mv(x) : null; }
+        const w = +by.slice(1);
+        if (lockedAt[t] !== undefined && w > lockedAt[t]) return null;
+        if (lockedAt[t] === w) return Infinity;
+        if (mode === 'wp') { const p = (wp[w] || {})[t]; return p === undefined ? null : p; }
+        return (own[w] || {})[t] || 0;
+      };
+      const fallback = pool.slice().sort((a, b) => ((wp[lw] || {})[b] || 0) - ((wp[lw] || {})[a] || 0) || a.localeCompare(b));
+      if (!so.order && (so.by !== 'm' || ro)) {
+        const from = so.prev || fallback;
+        so.order = from.slice().sort((a, b) => {
+          const va = sval(so.by, a), vb = sval(so.by, b);
+          if (va === null || vb === null) return va === null ? (vb === null ? 0 : 1) : -1;
+          return so.dir * (vb - va);
+        });
+      }
+      const shown = so.order || fallback;
+      const teams = shown.filter(t => pool.includes(t)).concat(pool.filter(t => !shown.includes(t)));
+      const tapSort = by => {
+        so.dir = so.by === by && so.order ? -so.dir : 1;
+        so.by = by; so.prev = teams; so.order = null;
+        draw();
+      };
+      const arrow = by => so.by === by ? (so.dir === 1 ? ' ▼' : ' ▲') : '';
       const base = (w, t) => {
         if (mode === 'wp') {
           const p = (wp[w] || {})[t];
@@ -816,8 +839,14 @@
         }
         return `<td class="${cls}${i < kk ? ' past' : ''}">${v}</td>`;
       };
-      // the strip carries the top of the pick column as it is sorted
-      const lead = teams.find(t => R.teams[t]);
+      // the pick week's own win % or field %, beside the money
+      const side = (w, t) => {
+        if (lockedAt[t] !== undefined && w > lockedAt[t]) return '<td class="gone">·</td>';
+        const [v, cls] = base(w, t);
+        return `<td class="${cls}">${v}</td>`;
+      };
+      // the strip carries the top of the pick column by its metric
+      const lead = Object.keys(R.teams).sort((a, b) => mv(R.teams[b]) - mv(R.teams[a]))[0];
       const best = lead && R.teams[lead].p ? R.teams[lead] : R.best;
       const strip = `<div class="strip">
         <div class="slock">${lock.length ? lock.map((g, i) => `<button class="lchip" data-back="${i}">wk ${weeks[i]} <b>${ft(g)}</b></button>`).join('<span class="arr">→</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column.</span>'}</div>
@@ -832,11 +861,14 @@
       el.innerHTML = strip + `
         <div class="gctl"><span class="seg">${d.winprob ? `<button data-mode="wp" class="${mode === 'wp' ? 'on' : ''}">Win %</button>` : ''}<button data-mode="own" class="${mode === 'own' ? 'on' : ''}">Field %</button></span>
           <span class="seg"><span class="muted small">sort pick by</span><button data-metric="v" class="${metric === 'v' ? 'on' : ''}">$</button><button data-metric="s" class="${metric === 's' ? 'on' : ''}">To 18</button>${live ? `<button data-metric="f" class="${metric === 'f' ? 'on' : ''}">Field left</button>` : ''}</span></div>
-        <div class="gwrap"><table class="pg"><thead><tr><th></th>${weeks.map((w, i) => `<th class="${i === kk ? 'live' : ''}"${i < kk ? ` data-back="${i}"` : ''}>${i === kk ? 'pick<br>' : ''}wk ${w}</th>`).join('')}</tr></thead>
-        <tbody>${teams.map(t => `<tr><th>${ft(t)}</th>${weeks.map((w, i) => cell(w, t, i)).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="gwrap"><table class="pg"><thead><tr><th></th>${weeks.map((w, i) => i === kk
+          ? `<th class="live${so.by === 'm' ? ' sorted' : ''}" data-sort="m">pick<br>wk ${w}${arrow('m')}</th><th class="${so.by === 'w' + w ? 'sorted' : ''}" data-sort="w${w}">wk ${w}${arrow('w' + w)}</th>`
+          : `<th class="${so.by === 'w' + w ? 'sorted' : ''}" data-sort="w${w}">wk ${w}${arrow('w' + w)}</th>`).join('')}</tr></thead>
+        <tbody>${teams.map(t => `<tr><th>${ft(t)}</th>${weeks.map((w, i) => cell(w, t, i) + (i === kk ? side(w, t) : '')).join('')}</tr>`).join('')}</tbody></table></div>
         <div class="muted small">${foot}</div>`;
       el.querySelectorAll('.seg [data-mode]').forEach(b => b.onclick = () => { app.gridMode = b.dataset.mode; draw(); });
-      el.querySelectorAll('.seg [data-metric]').forEach(b => b.onclick = () => { app.gridMetric = b.dataset.metric; draw(); });
+      el.querySelectorAll('.seg [data-metric]').forEach(b => b.onclick = () => { if (b.dataset.metric !== metric) so.by = ''; app.gridMetric = b.dataset.metric; tapSort('m'); });
+      el.querySelectorAll('thead [data-sort]').forEach(b => b.onclick = () => tapSort(b.dataset.sort));
       el.querySelectorAll('td.live.has').forEach(td => td.onclick = () => { lock.push(td.dataset.g); draw(); });
       el.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { lock.length = +b.dataset.back; draw(); });
       const gb = $('.gback', el); if (gb) gb.onclick = () => { lock.pop(); draw(); };
