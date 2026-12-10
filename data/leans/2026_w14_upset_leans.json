@@ -1,0 +1,1495 @@
+{
+ "season": 2026,
+ "week": 14,
+ "built": "2026-12-10T23:02:10+00:00",
+ "categories": [
+  {
+   "cat": "protection",
+   "name": "Protection",
+   "tag": "reliable",
+   "what": "the quarterback under pressure: sacks plus hits per dropback in the worst tenth of games",
+   "fav_wins": 61
+  },
+  {
+   "cat": "own_run_game",
+   "name": "Run game",
+   "tag": "reliable",
+   "what": "the run game dead: yards per carry in the worst tenth",
+   "fav_wins": 62
+  },
+  {
+   "cat": "explosives_allowed",
+   "name": "Explosives allowed",
+   "tag": "reliable",
+   "what": "two or more plays of 30+ yards given up",
+   "fav_wins": 52
+  },
+  {
+   "cat": "own_passing_dud",
+   "name": "Passing dud",
+   "tag": "some signal",
+   "what": "the passing game in the worst tenth by value per dropback",
+   "fav_wins": 29
+  },
+  {
+   "cat": "opposing_qb",
+   "name": "Opposing quarterback",
+   "tag": "some signal",
+   "what": "the other quarterback in the best tenth",
+   "fav_wins": 21
+  },
+  {
+   "cat": "third_downs_d",
+   "name": "Third downs on defence",
+   "tag": "some signal",
+   "what": "the other side converting third downs at a top-tenth rate",
+   "fav_wins": 42
+  },
+  {
+   "cat": "run_defence",
+   "name": "Run defence",
+   "tag": "some signal",
+   "what": "the other side running for top-tenth yards per carry",
+   "fav_wins": 57
+  },
+  {
+   "cat": "red_zone",
+   "name": "Red zone",
+   "tag": "some signal",
+   "what": "two or more trips inside the 20 and touchdowns on under half",
+   "fav_wins": 69
+  }
+ ],
+ "games": [
+  {
+   "away": "MIN",
+   "home": "NE",
+   "kickoff": "Thu 8:15pm ET",
+   "sides": [
+    {
+     "team": "MIN",
+     "opp": "NE",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 1.96,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 1,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 1.94,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.42,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 8,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 9,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.35,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "NE",
+     "opp": "MIN",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 2.88,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 2.48,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "ATL",
+   "home": "CLE",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "ATL",
+     "opp": "CLE",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 3.77,
+       "team_had": 5,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.75,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 1.72,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "CLE",
+     "opp": "ATL",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 2.5,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 1.91,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.62,
+       "team_had": 6,
+       "team_games": 12,
+       "opp_did": 6,
+       "opp_games": 12,
+       "team_had_last": 7,
+       "team_games_last": 17,
+       "opp_did_last": 6,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "CHI",
+   "home": "MIA",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "CHI",
+     "opp": "MIA",
+     "history": "",
+     "leans": [
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.91,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 4,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.43,
+       "team_had": 7,
+       "team_games": 12,
+       "opp_did": 4,
+       "opp_games": 12,
+       "team_had_last": 10,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 1.39,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "MIA",
+     "opp": "CHI",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 3.03,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 2.27,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 1.5,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "DEN",
+   "home": "NYJ",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "DEN",
+     "opp": "NYJ",
+     "history": "",
+     "leans": []
+    },
+    {
+     "team": "NYJ",
+     "opp": "DEN",
+     "history": "",
+     "leans": [
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 4.25,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 6,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 1.79,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 1.76,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 1.76,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.58,
+       "team_had": 5,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "HOU",
+   "home": "WAS",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "HOU",
+     "opp": "WAS",
+     "history": "2023 to 2025 counted, C.Stroud and DeMeco Ryans throughout",
+     "leans": [
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 2.14,
+       "team_had": 7,
+       "team_games": 12,
+       "opp_did": 7,
+       "opp_games": 12,
+       "team_had_last": 22,
+       "team_games_last": 51,
+       "opp_did_last": 7,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "WAS",
+     "opp": "HOU",
+     "history": "",
+     "leans": [
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 1.68,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 6,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.59,
+       "team_had": 6,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 9,
+       "team_games_last": 17,
+       "opp_did_last": 20,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "IND",
+   "home": "PHI",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "IND",
+     "opp": "PHI",
+     "history": "",
+     "leans": [
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.73,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 6,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.39,
+       "team_had": 8,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 26,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    },
+    {
+     "team": "PHI",
+     "opp": "IND",
+     "history": "2023 to 2025 counted, J.Hurts and Nick Sirianni throughout",
+     "leans": []
+    }
+   ]
+  },
+  {
+   "away": "NO",
+   "home": "CAR",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "NO",
+     "opp": "CAR",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 5.27,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.6,
+       "team_had": 7,
+       "team_games": 12,
+       "opp_did": 6,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "CAR",
+     "opp": "NO",
+     "history": "",
+     "leans": []
+    }
+   ]
+  },
+  {
+   "away": "TB",
+   "home": "BAL",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "TB",
+     "opp": "BAL",
+     "history": "2023 to 2025 counted, B.Mayfield and Todd Bowles throughout",
+     "leans": [
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 1.96,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 51,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.34,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 12,
+       "team_games_last": 51,
+       "opp_did_last": 5,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "BAL",
+     "opp": "TB",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 2.28,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.8,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 4,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 15,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.51,
+       "team_had": 6,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 7,
+       "team_games_last": 17,
+       "opp_did_last": 22,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "TEN",
+   "home": "DET",
+   "kickoff": "Sun 1:00pm ET",
+   "sides": [
+    {
+     "team": "TEN",
+     "opp": "DET",
+     "history": "",
+     "leans": [
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 2.53,
+       "team_had": 7,
+       "team_games": 12,
+       "opp_did": 8,
+       "opp_games": 12,
+       "team_had_last": 8,
+       "team_games_last": 17,
+       "opp_did_last": 25,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 2.34,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 13,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 2.09,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 9,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 1.71,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 8,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 1.33,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 7,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    },
+    {
+     "team": "DET",
+     "opp": "TEN",
+     "history": "2023 to 2025 counted, J.Goff and Dan Campbell throughout",
+     "leans": []
+    }
+   ]
+  },
+  {
+   "away": "LAC",
+   "home": "LV",
+   "kickoff": "Sun 4:05pm ET",
+   "sides": [
+    {
+     "team": "LAC",
+     "opp": "LV",
+     "history": "",
+     "leans": [
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 3.68,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 1,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 2.47,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 4,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "LV",
+     "opp": "LAC",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 7.45,
+       "team_had": 7,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 6,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 4.74,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 6,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 3.02,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.94,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 7,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 1.42,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "KC",
+   "home": "CIN",
+   "kickoff": "Sun 4:25pm ET",
+   "sides": [
+    {
+     "team": "KC",
+     "opp": "CIN",
+     "history": "2023 to 2025 counted, P.Mahomes and Andy Reid throughout",
+     "leans": [
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.93,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 7,
+       "opp_games": 12,
+       "team_had_last": 14,
+       "team_games_last": 51,
+       "opp_did_last": 9,
+       "opp_games_last": 51,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 1.89,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 7,
+       "team_games_last": 51,
+       "opp_did_last": 8,
+       "opp_games_last": 51,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    },
+    {
+     "team": "CIN",
+     "opp": "KC",
+     "history": "2023 to 2025 counted, J.Burrow and Zac Taylor throughout",
+     "leans": [
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 4.4,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 9,
+       "team_games_last": 51,
+       "opp_did_last": 5,
+       "opp_games_last": 51,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.36,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 51,
+       "opp_did_last": 8,
+       "opp_games_last": 51,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "in 2023 to 2025"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.31,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 7,
+       "opp_games": 12,
+       "team_had_last": 25,
+       "team_games_last": 51,
+       "opp_did_last": 20,
+       "opp_games_last": 51,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "LAR",
+   "home": "SF",
+   "kickoff": "Sun 4:25pm ET",
+   "sides": [
+    {
+     "team": "LAR",
+     "opp": "SF",
+     "history": "2023 to 2025 counted, M.Stafford and Sean McVay throughout",
+     "leans": [
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 2.65,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 51,
+       "opp_did_last": 7,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 2.33,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 51,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "explosives_allowed",
+       "name": "Explosives allowed",
+       "tag": "reliable",
+       "mult": 1.48,
+       "team_had": 5,
+       "team_games": 12,
+       "opp_did": 7,
+       "opp_games": 12,
+       "team_had_last": 24,
+       "team_games_last": 51,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "SF",
+     "opp": "LAR",
+     "history": "",
+     "leans": [
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 1.42,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 6,
+       "opp_games_last": 51,
+       "team_hist": "last season",
+       "opp_hist": "in 2023 to 2025"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "NYG",
+   "home": "SEA",
+   "kickoff": "Sun 4:25pm ET",
+   "sides": [
+    {
+     "team": "NYG",
+     "opp": "SEA",
+     "history": "",
+     "leans": [
+      {
+       "cat": "third_downs_d",
+       "name": "Third downs on defence",
+       "tag": "some signal",
+       "mult": 3.26,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 3.23,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 5,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 1,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.95,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 3,
+       "team_games_last": 17,
+       "opp_did_last": 1,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 1.69,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 8,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "SEA",
+     "opp": "NYG",
+     "history": "",
+     "leans": [
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.47,
+       "team_had": 4,
+       "team_games": 12,
+       "opp_did": 1,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 1,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "BUF",
+   "home": "GB",
+   "kickoff": "Sun 8:20pm ET",
+   "sides": [
+    {
+     "team": "BUF",
+     "opp": "GB",
+     "history": "",
+     "leans": []
+    },
+    {
+     "team": "GB",
+     "opp": "BUF",
+     "history": "2023 to 2025 counted, J.Love and Matt LaFleur throughout",
+     "leans": [
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 3.45,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 5,
+       "team_games_last": 51,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 2.05,
+       "team_had": 2,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 51,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "red_zone",
+       "name": "Red zone",
+       "tag": "some signal",
+       "mult": 2.04,
+       "team_had": 3,
+       "team_games": 12,
+       "opp_did": 6,
+       "opp_games": 12,
+       "team_had_last": 12,
+       "team_games_last": 51,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "in 2023 to 2025",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "away": "PIT",
+   "home": "JAX",
+   "kickoff": "Mon 8:15pm ET",
+   "sides": [
+    {
+     "team": "PIT",
+     "opp": "JAX",
+     "history": "",
+     "leans": [
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 2.48,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 4,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_passing_dud",
+       "name": "Passing dud",
+       "tag": "some signal",
+       "mult": 2.09,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 3,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "opposing_qb",
+       "name": "Opposing quarterback",
+       "tag": "some signal",
+       "mult": 1.39,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    },
+    {
+     "team": "JAX",
+     "opp": "PIT",
+     "history": "",
+     "leans": [
+      {
+       "cat": "protection",
+       "name": "Protection",
+       "tag": "reliable",
+       "mult": 1.58,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 2,
+       "opp_games": 12,
+       "team_had_last": 2,
+       "team_games_last": 17,
+       "opp_did_last": 4,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "run_defence",
+       "name": "Run defence",
+       "tag": "some signal",
+       "mult": 1.51,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 3,
+       "opp_games": 12,
+       "team_had_last": 1,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      },
+      {
+       "cat": "own_run_game",
+       "name": "Run game",
+       "tag": "reliable",
+       "mult": 1.42,
+       "team_had": 1,
+       "team_games": 12,
+       "opp_did": 4,
+       "opp_games": 12,
+       "team_had_last": 0,
+       "team_games_last": 17,
+       "opp_did_last": 2,
+       "opp_games_last": 17,
+       "team_hist": "last season",
+       "opp_hist": "last season"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
