@@ -61,8 +61,7 @@
    "season": 2026,
    "week": 13,
    "slug": "cheese",
-   "built": "2026-12-05T03:49:26Z",
-   "worlds": "2026_w13_cheese_entry_sim_worlds.json.gz"
+   "built": "2026-12-05T03:49:26Z"
   },
   {
    "file": "2026_w13_fifty_entry_sim.json",
@@ -76,8 +75,7 @@
    "season": 2026,
    "week": 13,
    "slug": "fivek",
-   "built": "2026-12-05T03:49:46Z",
-   "worlds": "2026_w13_fivek_entry_sim_worlds.json.gz"
+   "built": "2026-12-05T03:49:46Z"
   },
   {
    "file": "2026_w13_revival_entry_sim.json",
@@ -91,8 +89,7 @@
    "season": 2026,
    "week": 13,
    "slug": "ryan",
-   "built": "2026-12-05T03:49:35Z",
-   "worlds": "2026_w13_ryan_entry_sim_worlds.json.gz"
+   "built": "2026-12-05T03:49:35Z"
   },
   {
    "file": "2026_w13_w2k100_entry_sim.json",
