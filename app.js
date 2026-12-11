@@ -188,11 +188,11 @@
     const { doc, book, st } = c;
     const root = $('#t-contest').content.cloneNode(true);
     $('.cname', root).textContent = doc.name;
-    $('.meta', root).innerHTML = [
-      'pot ' + money(doc.pot), doc.field.toLocaleString() + ' alive', doc.ours + ' of ours',
-      doc.k === 2 ? 'doubles week' : 'single pick',
-      'board ' + esc(doc.board.split('/').pop()) + (doc.scaled ? ' (family, scaled)' : ''),
-      'built ' + esc((doc.built || '').replace('T', ' ').slice(0, 16)) + ' UTC'].join(' · ');
+    // THE FOUR TILES: what the contest is, at a glance
+    $('.tiles', root).innerHTML = [
+      ['Pot', money(doc.pot)], ['Entries alive', doc.field.toLocaleString()],
+      ['Ours alive', String(doc.ours)], ['Fair share per entry', money(fair(doc))]]
+      .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     const notes = (doc.notes || []).map(n => `<div class="note">${esc(n)}</div>`)
       .concat(c.stale.length ? [`<div class="note">Saved picks that no longer match this data and were dropped: ${esc(c.stale.join(', '))}. Re-bank them.</div>`] : []);
     $('.notes', root).innerHTML = notes.join('');
@@ -394,22 +394,11 @@
   function paint(c) {
     const { doc, book, st } = c;
     const sec = $('#main .contest');
-    const sm = st.summary();
-    const exp = Object.entries(sm.exposure).sort((a, b) => b[1] - a[1])
-      .map(([t, n]) => `<span class="chip">${esc(t)} ${n}</span>`).join('') || '<span class="muted small">nothing banked</span>';
-    $('.cards', sec).innerHTML = `
-      <div class="card"><div class="k">Book, expected at week ${sm.horizon}</div><div class="v">${money(sm.dollars)}</div><div class="k">${money(sm.endDollars)} on the week 18 reading</div></div>
-      <div class="card"><div class="k">Fair share per entry</div><div class="v">${money(fair(doc))}</div><div class="k">pot ÷ ${doc.field.toLocaleString()} alive</div></div>
-      <div class="card"><div class="k">Banked</div><div class="v">${sm.banked} / ${sm.total}</div></div>
-      <div class="card"><div class="k">Ours alive into week ${sm.horizon}, expected</div><div class="v">${sm.alive.toFixed(2)}</div></div>
-      <div class="card"><div class="k">This week's exposure</div><div class="chips">${exp}</div></div>`;
     const rows = st.worthNow();
     const todo = $('.todo', sec), done = $('.done', sec);
     todo.innerHTML = rows.length ? rows.map(r => `
       <li data-id="${esc(r.entry.id)}"><div><div class="n">${esc(r.entry.name)}</div>
-      <div class="b">burned ${esc(r.entry.burned.join(' '))}${doc.groups[r.entry.group].alt_flip ? ' · <b>leans on the pins</b>' : ''}</div></div>
-      <div class="r"><div>${r.best ? money(r.best.mean) + ' <span class="x">' + times(r.best.mean, doc) + '</span>' : '—'}</div>
-      <div class="b">${r.best ? esc(r.best.pick) : 'no option'}</div></div></li>`).join('')
+      <div class="b">burned ${esc(r.entry.burned.join(' '))}${doc.groups[r.entry.group].alt_flip ? ' · <b>leans on the pins</b>' : ''}</div></div></li>`).join('')
       : '<li class="empty">Every entry is banked.</li>';
     done.innerHTML = st.order.length ? st.order.map((id, i) => {
       const e = book.entries.find(x => x.id === id);
@@ -577,9 +566,13 @@
       <div class="opts" style="--n:3"><div class="orow ohead"><div>Week ${doc.week}</div>
       <div class="num">Worth wk ${H}</div><div class="num">Reach wk ${H}</div><div class="num">Left ${H}–${H2}</div></div>
       ${hidden}${rows || '<p class="muted small">None of the teams you are considering is an option for this entry.</p>'}</div></div>`;
+    wireBank(c, id, box);
+  }
+  function wireBank(c, id, box) {
+    const { doc, st } = c;
     box.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => {
       c.history.push({ id, prev: st.picks[id] ? st.picks[id].key : undefined });
-      c.vals = c.vals || {}; c.vals[id] = +b.dataset.val;
+      c.vals = c.vals || {}; c.vals[id] = b.dataset.val !== undefined ? +b.dataset.val : undefined;
       st.bank(id, b.dataset.bank);
       save(c);
       const next = st.worthNow()[0];
@@ -590,6 +583,88 @@
       c.history.push({ id, prev: st.picks[id] ? st.picks[id].key : undefined });
       st.unbank(id); save(c); paint(c);
     });
+  }
+
+  /* THIS WEEK, ONE ROW A TEAM: every team the entry can still take this
+   * week, its win chance and the field's share on it, then what it is worth
+   * to the end of the season on the simulator's pricing and on the book's,
+   * each with its rank, its chance to be alive at the end and its distance
+   * from the fair share. Bank from here as from the book's rows. */
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  function weekChart(c, id, d, wk) {
+    const { doc, st } = c;
+    const box = $('#main .weekchart');
+    if (!box) return;
+    const se = d && d.entries.find(x => x.id === id);
+    const gone = outOf(c, id);
+    if (gone) {
+      const t = st.picks[id].pick;
+      box.innerHTML = `<div class="box"><p>${gone === 'lost' ? 'Out: lost with <b>' + esc(t) + '</b> this week.' : 'Locked in: <b>' + esc(t) + '</b> has played and won.'}</p></div>`;
+      return;
+    }
+    // an entry the book does not carry (its file is older than the simulator's) prices on the simulator alone
+    const opts = c.book.entries.some(e => e.id === id) ? st.options(id, true) : [];
+    const cur = st.picks[id] ? st.picks[id].key : null;
+    const book = {};
+    opts.forEach(o => { book[pkey(o.pick)] = o; });
+    const sim = {};
+    Object.entries((se && se.by_team) || {}).forEach(([t, v]) => { sim[pkey(t)] = Object.assign({ t }, v); });
+    const keys = new Set(Object.keys(sim).concat(Object.keys(book)));
+    // every team the entry can still take this week, priced or not; a
+    // doubles week lists the pairs either side priced
+    const be = c.book.entries.find(e => e.id === id);
+    const used = new Set((be && be.burned) || (se && se.burned) || []);
+    const doubles = [...keys].some(k => k.includes('+'));
+    if (!doubles) Object.keys(doc.price || {}).forEach(t => {
+      if (!used.has(t) && !c.book.played.has(t)) keys.add(t);
+    });
+    const rank = (vals) => { const s = [...vals].sort((a, b) => b - a); return v => s.indexOf(v) + 1; };
+    const sr = rank(Object.values(sim).map(v => v.pay)), br = rank(opts.map(o => o.mean));
+    const F = fair(doc);
+    const fo = (d && d.field_ownership && d.field_ownership[wk]) || {};
+    const delta = v => `${v >= F ? '+' : '−'}$${Math.round(Math.abs(v - F)).toLocaleString()} vs fair`;
+    const parts = k => k.split('+');
+    const win = t => doc.price[t];
+    const own = t => doc.own && doc.own[t] !== undefined ? +doc.own[t] : fo[t] !== undefined ? +fo[t] : 0;
+    // the sort: a pair's win is both winning, its field the sum
+    const by = {
+      team: k => k,
+      win: k => parts(k).reduce((p, t) => p * (win(t) ?? 0), 1),
+      field: k => parts(k).reduce((p, t) => p + own(t), 0),
+      sim: k => sim[k] ? sim[k].pay : -Infinity,
+      book: k => book[k] ? book[k].mean : -Infinity,
+    };
+    const so = c.wkSort || (c.wkSort = { k: 'sim', dir: -1 });
+    const val = by[so.k];
+    const rows = [...keys].sort((a, b) => {
+      const x = val(a), y = val(b);
+      const o = so.k === 'team' ? String(x).localeCompare(y) : x - y;
+      return so.dir * o || (by.sim(b) - by.sim(a)) || (by.book(b) - by.book(a)) || a.localeCompare(b);
+    });
+    const cell = (v, r, alive) => v === undefined ? '<td class="num muted">—</td>'
+      : `<td class="num"><b>${money(v)}</b><div class="se">${ord(r)} · ${pct(alive)} alive · ${delta(v)}</div></td>`;
+    const body = rows.map(k => {
+      const s = sim[k], o = book[k];
+      const name = o ? o.pick : s ? s.t : k;
+      const bkey = o ? o.key : 't:' + name;
+      const v = o ? o.mean : s ? s.pay : undefined;
+      const btn = !be ? '' : bkey === cur ? '<button class="btn small ghost" data-unbank="1">Unbank</button>'
+        : `<button class="btn small" data-bank="${esc(bkey)}"${v !== undefined ? ` data-val="${v}"` : ''}>Bank</button>`;
+      return `<tr class="${bkey === cur ? 'cur' : ''}"><td><span class="pick">${esc(name).replace(/\+/g, '+<wbr>')}</span>${btn ? '<div class="bk">' + btn + '</div>' : ''}</td>
+        <td class="num">${parts(name).map(t => win(t) !== undefined ? Math.round(100 * win(t)) + '%' : '—').join('+')}</td>
+        <td class="num">${parts(name).map(t => own(t).toFixed(1) + '%').join('+')}</td>
+        ${cell(s && s.pay, s && sr(s.pay), s && s.survive)}${cell(o && o.mean, o && br(o.mean), o && o.reach)}</tr>`;
+    }).join('');
+    const th = (k, label, num) => `<th class="${num ? 'num ' : ''}sort${so.k === k ? ' on' : ''}" data-sort="${k}">${label}${so.k === k ? (so.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`;
+    box.innerHTML = `<div class="tablewrap"><table class="wkchart"><thead><tr>${th('team', 'Week ' + doc.week)}${th('win', 'Win %', 1)}${th('field', 'Field %', 1)}
+      ${th('sim', 'Sim<div class="se">worth EOS</div>', 1)}${th('book', 'Book<div class="se">worth EOS</div>', 1)}</tr></thead>
+      <tbody>${body || '<tr><td colspan="5" class="muted">No team left to take this week.</td></tr>'}</tbody></table></div>`;
+    box.querySelectorAll('th[data-sort]').forEach(h => h.onclick = () => {
+      const k = h.dataset.sort;
+      c.wkSort = so.k === k ? { k, dir: -so.dir } : { k, dir: k === 'team' ? 1 : -1 };
+      weekChart(c, id, d, wk);
+    });
+    wireBank(c, id, box);
   }
 
   /* THE SIMULATOR IS THE PRICE (D388). One screen per contest: a chip per
@@ -663,6 +738,7 @@
     const d = await simDoc(doc);
     if (!view.isConnected || app.cur !== doc.slug) return;
     if (!d) {
+      weekChart(c, sel, null, String(doc.week));
       view.innerHTML = '<div class="note">No simulator file for this contest this week; the book\'s prices are open below.</div>';
       $('#main .bookfold').open = true;
       return;
@@ -673,28 +749,16 @@
     if (!ents.some(x => x.id === sel)) sel = ents[0] ? ents[0].id : sel;
     app.simSel = app.simSel || {};
     if (app.simSel[doc.slug] && ents.some(x => x.id === app.simSel[doc.slug]) && !book.entries.some(e => e.id === sel)) sel = app.simSel[doc.slug];
-    const chips = ents.map(x => {
-      const o = x.options[0], gone = outOf(c, x.id), bp = bookPickOf(c, x.id, rows);
-      const f = gone ? null : bookFlag(x, bp && bp.pick, wk);
-      return `<button class="echip${x.id === sel ? ' sel' : ''}${gone === 'lost' ? ' out' : ''}" data-id="${esc(x.id)}">
-        <span class="en">${esc(x.name)}${f ? ' <span class="flagdot" title="the book disagrees">!</span>' : ''}</span>
-        <span class="ep">${esc(o.path[wk])}</span>
-        <span class="ev">${money(o.pay)} · ${pct(o.survive)} to 18</span>
-        ${bp && bp.banked ? `<span class="eb">banked ${esc(bp.pick)}${gone ? ' · ' + gone : ''}</span>` : ''}</button>`;
-    }).join('');
     const se = ents.find(x => x.id === sel);
     if (!se) { view.innerHTML = '<div class="note">No entry of ours has a path in the simulator.</div>'; return; }
     const bp = bookPickOf(c, se.id, rows);
     const f = outOf(c, se.id) ? null : bookFlag(se, bp && bp.pick, wk);
-    view.innerHTML = `<div class="echips">${chips}</div>
-      ${f ? `<div class="flag">${flagText(f, bp)} <a href="#" class="openbook">Open the book</a></div>` : ''}
+    weekChart(c, se.id, d, wk);
+    view.innerHTML = `${f ? `<div class="flag">${flagText(f, bp)} <a href="#" class="openbook">Open the book</a></div>` : ''}
       <div class="pgrid"></div>
       <details class="sfold"><summary>Alternative paths</summary>${simAlts(d, se)}</details>
       ${d.joint && d.joint.paths && d.joint.paths.length > 1 ? `<details class="sfold"><summary>Our ${d.joint.paths.length} entries priced together</summary>${simJoint(d, se, ftOf())}</details>` : ''}
       <details class="sfold"><summary>How to read this</summary>${simHow(d)}</details>`;
-    view.querySelectorAll('.echip').forEach(b => b.onclick = () => {
-      app.sel[doc.slug] = app.simSel[doc.slug] = b.dataset.id; paint(c);
-    });
     const ob = $('.openbook', view);
     if (ob) ob.onclick = ev => { ev.preventDefault(); const bf = $('#main .bookfold'); bf.open = true; bf.scrollIntoView(); };
     const W = await simWorlds(doc);

@@ -270,23 +270,28 @@
 
   /* the chance a target reaches the horizon, and survives the whole season */
   Book.prototype.reachOf = function (cands) {
-    return cands.reduce((s, c) => s + this.reach[c], 0) / cands.length;
+    return cands.length ? cands.reduce((s, c) => s + this.reach[c], 0) / cands.length : 0;
   };
   Book.prototype.survivesOf = function (cands) {
     const end = this.doc.end;
     let k = 0;
     for (const c of cands) { const d = this.death[c]; for (let n = 0; n < this.N; n++) if (d[n] >= end) k++; }
-    return k / (this.N * cands.length);
+    return cands.length ? k / (this.N * cands.length) : 0;
   };
   Book.prototype.strengthOf = function (cands) {
-    return cands.reduce((s, c) => s + this.k[c], 0) / cands.length;
+    return cands.length ? cands.reduce((s, c) => s + this.k[c], 0) / cands.length : 0;
   };
 
   /* a bank target, by key: 't:PICK' is the team's mix, 'p:ID' one path */
   Book.prototype.target = function (gi, key) {
     if (key.startsWith('t:')) {
       const o = this.options[gi].find(x => x.key === key);
-      return o ? { key: key, pick: o.pick, cands: o.cands } : null;
+      if (o) return { key: key, pick: o.pick, cands: o.cands };
+      // a team the book kept no path for: banked bare, carrying nothing to
+      // the horizon, so the operator can still record the pick
+      const pick = key.slice(2);
+      return pick.split('+').every(t => this.doc.price && this.doc.price[t] !== undefined)
+        ? { key: key, pick: pick, cands: [] } : null;
     }
     const ci = +key.slice(2);
     if (!this.doc.groups[gi].cands.includes(ci)) return null;

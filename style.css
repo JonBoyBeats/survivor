@@ -200,3 +200,15 @@ table.pg td.live.none .lv { color: var(--muted); font-weight: 400; }
 .bookfold > summary { cursor: pointer; }
 table.pg td.live.busy .lv { color: var(--muted); font-weight: 400; }
 .snum > span { white-space: nowrap; }
+/* the four tiles under the contest name, and the week chart beside the entries */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.tile .k { color: var(--muted); font-size: 11px; } .tile .v { font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.grid.pick { margin-bottom: 14px; }
+.wkchart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.wkchart td { padding: 6px 8px; } .wkchart td.num { white-space: nowrap; }
+.wkchart .se { white-space: nowrap; }
+.wkchart .bk { margin-top: 3px; } .wkchart .bk .btn { padding: 2px 8px; font-size: 12px; margin: 0; }
+@media (max-width: 480px) { .wkchart td, .wkchart th { padding: 5px 4px; } .wkchart td.num { font-size: 13px; white-space: normal; } .wkchart .se { white-space: normal; font-size: 10px; } }
+.wkchart th.sort { cursor: pointer; user-select: none; } .wkchart th.sort.on { color: var(--ink); }

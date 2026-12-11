@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Survivor Book</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=e5a64894a2">
+<link rel="stylesheet" href="style.css?v=84517c52ee">
 </head>
 <body>
 <header class="top">
@@ -30,11 +30,19 @@
     <div class="head">
       <div>
         <h1 class="cname"></h1>
-        <div class="meta muted"></div>
       </div>
     </div>
+    <div class="tiles"></div>
     <div class="notes"></div>
-    <div class="resbar"></div>
+    <div class="grid pick">
+      <div class="col entries">
+        <h2>Entries</h2>
+        <ol class="elist todo"></ol>
+        <h2 class="bh">Banked</h2>
+        <ol class="elist done"></ol>
+      </div>
+      <div class="col weekchart"></div>
+    </div>
     <div class="simview"></div>
     <details class="bookfold">
       <summary><b>The book's prices</b> <span class="muted small">the value map's pricing, hidden: the simulator above is the price</span></summary>
@@ -44,27 +52,19 @@
         <button class="btn ghost" data-act="undo">Undo</button>
         <button class="btn ghost" data-act="reset">Reset</button>
       </div>
+      <div class="resbar"></div>
       <details class="bands"><summary>This week by bands</summary><div class="bandgrid"></div></details>
-      <div class="cards"></div>
       <div class="chalkbar"><label>Chalk this week <input class="chalkin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BAL MIN SEA BUF IND"></label> <span class="muted small chalknote"></span></div>
       <div class="chalkbar"><label>Focus teams <input class="focusin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. NYG MIN"></label> <span class="muted small focusnote">highlighted in the simulator, never filtered; kept per week</span></div>
       <div class="concline small"></div>
       <div class="chalkbar"><label>Considering <input class="shortin" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. DEN NYJ DAL"></label> <span class="muted small shortnote"></span></div>
       <div class="checkout"></div>
-      <div class="grid">
-        <div class="col entries">
-          <h2>Entries <span class="muted small">worth now, given what is banked</span></h2>
-          <ol class="elist todo"></ol>
-          <h2 class="bh">Banked</h2>
-          <ol class="elist done"></ol>
-        </div>
-        <div class="col detail"></div>
-      </div>
+      <div class="detail"></div>
     </details>
   </section>
 </template>
-<script src="engine.js?v=af41093987"></script>
+<script src="engine.js?v=8edfca110f"></script>
 <script src="sim_engine.js?v=e970692693"></script>
-<script src="app.js?v=3c0a931878"></script>
+<script src="app.js?v=21fce5bf50"></script>
 </body>
 </html>
