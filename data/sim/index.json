@@ -5,56 +5,64 @@
    "season": 2026,
    "week": 14,
    "slug": "cheese",
-   "built": "2026-12-11T15:55:19Z"
+   "built": "2026-12-11T15:55:19Z",
+   "worlds": "2026_w14_cheese_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_fifty_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "fifty",
-   "built": "2026-12-11T15:55:34Z"
+   "built": "2026-12-11T15:55:34Z",
+   "worlds": "2026_w14_fifty_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_fivek_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "fivek",
-   "built": "2026-12-11T15:55:36Z"
+   "built": "2026-12-11T15:55:36Z",
+   "worlds": "2026_w14_fivek_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_revival_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "revival",
-   "built": "2026-12-11T15:59:39Z"
+   "built": "2026-12-11T15:59:39Z",
+   "worlds": "2026_w14_revival_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_ryan_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "ryan",
-   "built": "2026-12-11T15:55:26Z"
+   "built": "2026-12-11T15:55:26Z",
+   "worlds": "2026_w14_ryan_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_w2k100_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "w2k100",
-   "built": "2026-12-11T15:55:42Z"
+   "built": "2026-12-11T15:55:42Z",
+   "worlds": "2026_w14_w2k100_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_w2k50_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "w2k50",
-   "built": "2026-12-11T15:55:57Z"
+   "built": "2026-12-11T15:55:57Z",
+   "worlds": "2026_w14_w2k50_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w14_w4k50_entry_sim.json",
    "season": 2026,
    "week": 14,
    "slug": "w4k50",
-   "built": "2026-12-11T15:56:38Z"
+   "built": "2026-12-11T15:56:38Z",
+   "worlds": "2026_w14_w4k50_entry_sim_worlds.json.gz"
   },
   {
    "file": "2026_w13_cheese_entry_sim.json",
