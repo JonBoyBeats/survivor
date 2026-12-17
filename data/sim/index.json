@@ -1,6 +1,55 @@
 {
  "sims": [
   {
+   "file": "2026_w15_cheese_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "cheese",
+   "built": "2026-12-17T17:11:24Z"
+  },
+  {
+   "file": "2026_w15_fifty_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "fifty",
+   "built": "2026-12-17T17:11:35Z"
+  },
+  {
+   "file": "2026_w15_revival_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "revival",
+   "built": "2026-12-17T17:14:19Z"
+  },
+  {
+   "file": "2026_w15_ryan_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "ryan",
+   "built": "2026-12-17T17:11:29Z"
+  },
+  {
+   "file": "2026_w15_w2k100_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "w2k100",
+   "built": "2026-12-17T17:11:40Z"
+  },
+  {
+   "file": "2026_w15_w2k50_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "w2k50",
+   "built": "2026-12-17T17:11:51Z"
+  },
+  {
+   "file": "2026_w15_w4k50_entry_sim.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "w4k50",
+   "built": "2026-12-17T17:12:22Z"
+  },
+  {
    "file": "2026_w14_cheese_entry_sim.json",
    "season": 2026,
    "week": 14,
