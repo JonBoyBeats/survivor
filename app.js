@@ -547,9 +547,9 @@
         ? `<div class="muted small">portfolio's worst 10% of seasons: ${money(tb[o.key])}</div>` : '';
       return `<div class="orow opt ${o.key === cur || (cur && cur.startsWith('p:') && o.cands.includes(+cur.slice(2))) ? 'cur' : ''}">
         <div class="pk"><span class="pick">${esc(o.pick).replace(/\+/g, '+<wbr>')}</span>
-          <div class="se">${price.replace('<br>', '+')}${o === best ? ' <span class="tie">' + bestTag + pc + '</span>' : tie ? ' <span class="tie">tie' + pc + '</span>' : ''}${tb._best === o.key ? ' <span class="tie">div</span>' : ''}</div>
+          <div class="se">${price.replace('<br>', '+')}${o === best ? ' <span class="tie">' + bestTag + pc + '</span>' : dr ? (tie ? ' <span class="tie">tie' + pc + '</span>' : '') : ' ' + tagHtml(best.mean - o.mean, o.seBest)}${tb._best === o.key ? ' <span class="tie">div</span>' : ''}</div>
           <div class="bk">${bankBtn(o.key, o.mean, 'Bank')}</div></div>
-        <div class="num">${money(o.mean)}<div class="se">${o === best ? '' : '−' + gap(best.mean - o.mean)}</div></div>
+        <div class="num"${o === best ? '' : ` title="${gapTip(best.mean - o.mean, o.seBest)}"`}>${money(o.mean)}</div>
         <div class="num">${pct(o.reach)}</div>
         <div class="num">${o.strength.toFixed(2)}</div>
         <details class="then"><summary>plans${apart ? ' · <span class="tie">' + apart + ' stand' + (apart === 1 ? 's' : '') + ' apart</span>' : ''}</summary>
@@ -591,6 +591,12 @@
    * each with its rank, its chance to be alive at the end and its distance
    * from the fair share. Bank from here as from the book's rows. */
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  /* ONE LANGUAGE FOR A GAP: a gap to the best inside one standard error of
+   * the difference is a TIE, inside two CLOSE, beyond two nothing; the raw
+   * numbers ride in the tooltip, never on the row */
+  const closeTag = (d, s) => { if (!(s > 0)) return ''; const z = Math.abs(d) / s; return z < 1 ? 'TIE' : z < 2 ? 'CLOSE' : ''; };
+  const gapTip = (d, s) => `${d >= 0 ? '−' : '+'}${money(Math.abs(d))} ± ${money(s)} vs the best`;
+  const tagHtml = (d, s) => { const t = closeTag(d, s); return t ? `<span class="tie" title="${gapTip(d, s)}">${t}</span>` : ''; };
   function weekChart(c, id, d, wk) {
     const { doc, st } = c;
     const box = $('#main .weekchart');
@@ -641,8 +647,14 @@
       const o = so.k === 'team' ? String(x).localeCompare(y) : x - y;
       return so.dir * o || (by.sim(b) - by.sim(a)) || (by.book(b) - by.book(a)) || a.localeCompare(b);
     });
-    const cell = (v, r, alive) => v === undefined ? '<td class="num muted">—</td>'
-      : `<td class="num"><b>${money(v)}</b><div class="se">${ord(r)} · ${pct(alive)} alive · ${delta(v)}</div></td>`;
+    // each column's gap to its own best: the simulator's chosen best path,
+    // the book's best option, each with its paired standard error
+    const sTop = se && se.options && se.options[0] ? sim[pkey(se.options[0].path[wk])] : null;
+    const bTop = opts[0];
+    const cell = (v, r, alive, d, s, tip) => v === undefined ? '<td class="num muted">—</td>'
+      : `<td class="num"${tip ? ` title="${tip}"` : ''}><b>${money(v)}</b><div class="se">${ord(r)} ${d !== null ? tagHtml(d, s) : '<span class="tie">BEST</span>'} · ${pct(alive)} alive · ${delta(v)}</div></td>`;
+    const sGap = x => !x || !sTop || x === sTop ? [null, 0, `±${money(x ? x.se : 0)}`] : [sTop.pay - x.pay, x.se_vs_best, `±${money(x.se)} · ${gapTip(sTop.pay - x.pay, x.se_vs_best)}`];
+    const bGap = o => !o || o === bTop ? [null, 0, `±${money(o ? o.se || 0 : 0)}`] : [bTop.mean - o.mean, o.seBest, gapTip(bTop.mean - o.mean, o.seBest)];
     const body = rows.map(k => {
       const s = sim[k], o = book[k];
       const name = o ? o.pick : s ? s.t : k;
@@ -653,10 +665,16 @@
       return `<tr class="${bkey === cur ? 'cur' : ''}"><td><span class="pick">${esc(name).replace(/\+/g, '+<wbr>')}</span>${btn ? '<div class="bk">' + btn + '</div>' : ''}</td>
         <td class="num">${parts(name).map(t => win(t) !== undefined ? Math.round(100 * win(t)) + '%' : '—').join('+')}</td>
         <td class="num">${parts(name).map(t => own(t).toFixed(1) + '%').join('+')}</td>
-        ${cell(s && s.pay, s && sr(s.pay), s && s.survive)}${cell(o && o.mean, o && br(o.mean), o && o.reach)}</tr>`;
+        ${cell(s && s.pay, s && sr(s.pay), s && s.survive, ...sGap(s))}${cell(o && o.mean, o && br(o.mean), o && o.reach, ...bGap(o))}</tr>`;
     }).join('');
     const th = (k, label, num) => `<th class="${num ? 'num ' : ''}sort${so.k === k ? ' on' : ''}" data-sort="${k}">${label}${so.k === k ? (so.dir < 0 ? ' ▼' : ' ▲') : ''}</th>`;
-    box.innerHTML = `<div class="tablewrap"><table class="wkchart"><thead><tr>${th('team', 'Week ' + doc.week)}${th('win', 'Win %', 1)}${th('field', 'Field %', 1)}
+    // UNSETTLED: the simulator chose its best on half the seasons and it is
+    // not the top on the half it is priced on, so its tags read against a
+    // weak best; said in words, not left to the tags
+    const sTopPay = Object.values(sim).reduce((m, x) => Math.max(m, x.pay), -Infinity);
+    const unsettled = sTop && sTop.pay < sTopPay - 1e-6
+      ? `<div class="note"><b>Unsettled.</b> The simulator's chosen best, <b>${esc(sTop.t)}</b> (${money(sTop.pay)}), is not its top-priced pick this week: it was chosen on half the seasons and ranks ${ord(sr(sTop.pay))} on the other half. Read the simulator's tags for this entry with care, and lean on the picks both columns rank well.</div>` : '';
+    box.innerHTML = `${unsettled}<div class="tablewrap"><table class="wkchart"><thead><tr>${th('team', 'Week ' + doc.week)}${th('win', 'Win %', 1)}${th('field', 'Field %', 1)}
       ${th('sim', 'Sim<div class="se">worth EOS</div>', 1)}${th('book', 'Book<div class="se">worth EOS</div>', 1)}</tr></thead>
       <tbody>${body || '<tr><td colspan="5" class="muted">No team left to take this week.</td></tr>'}</tbody></table></div>`;
     box.querySelectorAll('th[data-sort]').forEach(h => h.onclick = () => {
@@ -728,7 +746,7 @@
     const who = bp && bp.banked ? 'Banked in the book' : 'The book says';
     return f.none
       ? `${who} <b>${esc(f.book)}</b>, the simulator says <b>${esc(f.sim)}</b>; it kept no path opening on ${esc(f.book)}.`
-      : `${who} <b>${esc(f.book)}</b>, the simulator says <b>${esc(f.sim)}</b>: +${money(f.gap)} on the simulator's pricing, ${(f.gap / f.se).toFixed(1)} standard errors.`;
+      : `${who} <b>${esc(f.book)}</b>, the simulator says <b>${esc(f.sim)}</b>: <span title="${gapTip(f.gap, f.se)}">the book's pick is behind on the simulator's pricing, by more than two standard errors</span>.`;
   }
 
   async function simView(c, sel) {
@@ -772,7 +790,7 @@
     const weeks = Object.keys(top.path).map(Number).sort((a, b) => a - b);
     const rows = se.options.map((o, i) => `<tr><td>${i ? 'alt ' + i : 'best'}</td>
       <td class="path">${weeks.map(w => (o.diverges !== null && w >= o.diverges && i ? '<b>' : '') + ft(o.path[w]) + (o.diverges !== null && w >= o.diverges && i ? '</b>' : '')).join(' ')}</td>
-      <td class="num">${money(o.pay)} <span class="se">±${money(o.se)}</span>${i ? '<div class="se">' + (top.pay >= o.pay ? '−' : '+') + money(Math.abs(top.pay - o.pay)) + ' ±' + money(o.se_vs_best) + '</div>' : ''}</td>
+      <td class="num" title="±${money(o.se)}${i ? ' · ' + gapTip(top.pay - o.pay, o.se_vs_best) : ''}">${money(o.pay)}${i ? '<div class="se">' + (tagHtml(top.pay - o.pay, o.se_vs_best) || 'behind') + '</div>' : ''}</td>
       <td class="num">${pct(o.survive)}</td><td class="num">${pct(o.alone)}</td><td class="num">${pct(o.split)}</td></tr>`).join('');
     const one = d.joint && d.joint.paths && d.joint.paths.length === 1 ? simJoint(d, se, ft) : '';
     return `<div class="tablewrap"><table><thead><tr><th></th><th>Path to week 18</th><th class="num">Expected</th><th class="num">To 18</th><th class="num">Alone</th><th class="num">Splits</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -781,7 +799,8 @@
   function simHow(d) {
     return `<p class="muted small">Every number here is the per-entry simulator's. The field alive at the stand (${d.field_alive.toLocaleString()} entries, ours apart) picks entry by entry by the pick model on the board's own seasons; each path is paid the share of the pot it ends with, split evenly among the last ones standing, chosen on half of the ${d.worlds.toLocaleString()} seasons and priced on the other half. Built ${esc((d.built || '').replace('T', ' ').slice(0, 16))} UTC.</p>
       <p class="muted small">The grid: weeks across, down the side only the teams this entry has not used. Each cell is the team's chance to win that week, or the share of the field the simulator has taking it (the toggle). Under 42% to win is greyed: the simulator never plays it. The column marked <b>pick</b> is the next week to lock: each team in it shows what the entry is worth if it takes that team then, with the best completion of the weeks after, and its chance to be alive after week 18. Tap one to lock it, or tap any week's cell to lock that team in that week, in any order: a locked team comes off every other week, and the pick column moves to the earliest week still open. Tap a locked cell or its chip to free it. Under each team, its average chance to win over the remaining weeks (byes left out) and how many of them it is 70% or better; tap the column's header to sort on it. The strip on top is the locked weeks, the best completion around them and its numbers.</p>
-      <p class="muted small">Where the simulator wrote its seasons beside its file, the page re-solves the pick column itself after every lock: each team the entry can take that week at 42% or better, with the best completion of the weeks after it found the way the simulator finds it (the paths most likely to survive, the best of them chosen on half the seasons and priced on the other half). Each cell is that completion's expected payout, its chance to be alive after week 18, and how many of the field are alive with it then, in the seasons it is. The strip carries the top of the column as sorted, with the standard error of its payout: two teams closer than about two standard errors are a tie. Before it re-solves anything the page checks that it finds the simulator's own best path at its price to the cent; where it cannot, or where no seasons were written, the column reads the ${d.entries[0] && d.entries[0].builder ? d.entries[0].builder.length : 200} best paths the simulator kept per entry, and a dash is a team none of them plays after your locks, unpriced rather than bad.</p>
+      <p class="muted small">Where the simulator wrote its seasons beside its file, the page re-solves the pick column itself after every lock: each team the entry can take that week at 42% or better, with the best completion of the weeks after it found the way the simulator finds it (the paths most likely to survive, the best of them chosen on half the seasons and priced on the other half). Each cell is that completion's expected payout, its chance to be alive after week 18, and how many of the field are alive with it then, in the seasons it is. The strip carries the top of the column as sorted. Before it re-solves anything the page checks that it finds the simulator's own best path at its price to the cent; where it cannot, or where no seasons were written, the column reads the ${d.entries[0] && d.entries[0].builder ? d.entries[0].builder.length : 200} best paths the simulator kept per entry, and a dash is a team none of them plays after your locks, unpriced rather than bad.</p>
+      <p class="muted small"><b>TIE</b> and <b>CLOSE</b>: every gap to the best is read against the standard error of that difference, the two priced on the same seasons. Inside one standard error it is a TIE, between one and two CLOSE, and past two it carries no tag (or reads <b>behind</b>). The simulator's tags are against its own best and the book's against its own. Hold a finger or the pointer on a value to see the raw gap and its standard error.</p>
       <p class="muted small">The book's value-map prices are folded under all this. They show here only as the flag, when the book's pick is not the simulator's and the simulator's best beats it by more than two standard errors and by at least 3% of the best's worth.</p>`;
   }
 
@@ -943,7 +962,7 @@
       const strip = `<div class="strip">
         <div class="slock">${locked.length ? locked.map(i => `<button class="lchip" data-unweek="${i}">wk ${weeks[i]} <b>${ft(lk(i).join('+'))}</b></button>`).join('<span class="arr">·</span>') : '<span class="muted small">Nothing locked. Tap a team in the <b>pick</b> column, or any week\'s cell.</span>'}</div>
         ${best ? `<div class="sbest"><span class="muted small">${locked.length ? 'Best completion' : 'Best path'}</span> <span class="path">${best.p.map((g, i) => full(i) ? ft(g) : '<b>' + ft(g) + '</b>').join(' ')}</span></div>
-          <div class="snum"><span><b>${money(best.v)}</b>${best.se ? ' <span class="se">±$' + gap(best.se) + '</span>' : ''} expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small"><b>No path goes through these locks.</b> Tap a locked cell or chip to free it.</div>'}
+          <div class="snum"><span${best.se ? ` title="±$${gap(best.se)}"` : ''}><b>${money(best.v)}</b> expected</span><span><b>${pct(best.s)}</b> alive after week 18</span>${best.f !== null ? `<span><b>${fnum(best.f)}</b> of the field alive with you</span>` : ''}</div>` : !ro ? '<div class="muted small">Pricing every team after these locks…</div>' : '<div class="muted small"><b>No path goes through these locks.</b> Tap a locked cell or chip to free it.</div>'}
         ${vsBest(best, locked)}
         <div class="sbtn">${locked.length ? '<button class="btn small ghost gback">Back a week</button> <button class="btn small ghost gclear">Clear</button>' : ''} ${bankHtml(full(0) ? lk(0).join('+') : '')}</div></div>`;
       const nLive = Object.keys(R.teams).length;
@@ -989,8 +1008,8 @@
       const key = 'vs|' + k0 + '|' + b.p.join(',');
       const r = app.cols[key] = app.cols[key] || SimEngine.paired(W, b.p, ub);
       const z = r.se > 0 ? r.d / r.se : 0;
-      const word = z >= 2 ? 'better' : z <= -2 ? 'worse' : 'coin flip';
-      return `<div class="vsb small">vs best: <b>${r.d >= 0 ? '+' : '−'}${money(Math.abs(r.d))}</b> <span class="se">± ${money(r.se)}</span> · <b>${word}</b> <span class="muted">on all ${W.n.toLocaleString()} seasons</span></div>`;
+      const word = z >= 2 ? 'better' : z <= -2 ? 'behind' : Math.abs(z) < 1 ? 'TIE' : 'CLOSE';
+      return `<div class="vsb small" title="${r.d >= 0 ? '+' : '−'}${money(Math.abs(r.d))} ± ${money(r.se)}">vs best: <b>${word}</b> <span class="muted">on all ${W.n.toLocaleString()} seasons</span></div>`;
     };
     // the book's own bank button for this week's pick, rendered in the fold
     const bookBtn = g => g ? [...document.querySelectorAll('#main .detail [data-bank^="t:"]')]
@@ -1014,10 +1033,10 @@
     const me = j.paths.find(x => x.id === e.id);
     const wk = String(d.week);
     if (j.paths.length === 1)
-      return `<div class="joint small">Our only entry here: priced together is the same as alone, ${money(j.pay)} ±${money(j.se)}; survives to week 18 in ${pct(me ? me.survive : j.any_survive)} of seasons.</div>`;
+      return `<div class="joint small">Our only entry here: priced together is the same as alone, <span title="±${money(j.se)}">${money(j.pay)}</span>; survives to week 18 in ${pct(me ? me.survive : j.any_survive)} of seasons.</div>`;
     const split = Object.entries(j.this_week).map(([t, n]) => ft(t) + (n > 1 ? '×' + n : '')).join(', ');
-    return `<div class="joint"><b>Our ${j.paths.length} entries priced together: ${money(j.pay)}</b> <span class="se">±${money(j.se)}</span>, paid in ${pct(j.p_paid)} of seasons, any of them alive at week 18 in ${pct(j.any_survive)}.
-      <div class="small">One at a time they sum to ${money(j.sum_alone)}, which counts the pot we would split with ourselves; the same picks priced together are ${money(j.alone_pay)}, and the joint split ${j.gain >= 0 ? 'adds' : 'loses'} ${money(Math.abs(j.gain))} ±${money(j.gain_se)}. This week's split: ${split}.</div>
+    return `<div class="joint"><b title="±${money(j.se)}">Our ${j.paths.length} entries priced together: ${money(j.pay)}</b>, paid in ${pct(j.p_paid)} of seasons, any of them alive at week 18 in ${pct(j.any_survive)}.
+      <div class="small">One at a time they sum to ${money(j.sum_alone)}, which counts the pot we would split with ourselves; the same picks priced together are ${money(j.alone_pay)}, and the joint split <span title="${j.gain >= 0 ? '+' : '−'}${money(Math.abs(j.gain))} ± ${money(j.gain_se)}">${closeTag(j.gain, j.gain_se) === 'TIE' || !(Math.abs(j.gain) > 0) ? 'is a TIE with them' : (j.gain >= 0 ? 'adds ' : 'loses ') + money(Math.abs(j.gain))}</span>. This week's split: ${split}.</div>
       ${me ? `<div class="small">This entry in it: <span class="path">${Object.values(me.path).map(ft).join(' ')}</span> · survives to 18 in ${pct(me.survive)}${me.same_as_alone ? ' (its own best path)' : ' (<b>moved from its own best</b> so our entries do not all ride the same teams)'}</div>` : ''}
       ${j.paths.length >= 3 ? simPack(d, j, ft, wk) : ''}</div>`;
   }
@@ -1051,7 +1070,7 @@
     const has = t => bt.filter(([k]) => k.split('+').includes(t));
     const f = [...FO].map(t => {
       const r = has(t).sort((a, b) => b[1].pay - a[1].pay)[0];
-      return r ? `<span class="focus">${esc(t)}</span> ${r[1].pay >= top.pay - 1e-6 ? 'is the best' : money(top.pay - r[1].pay) + ' below the best ±' + money(r[1].se_vs_best)}`
+      return r ? `<span class="focus">${esc(t)}</span> ${r[1].pay >= top.pay - 1e-6 ? 'is the best' : '<span title="' + gapTip(top.pay - r[1].pay, r[1].se_vs_best) + '">' + (closeTag(top.pay - r[1].pay, r[1].se_vs_best) || 'behind') + '</span>'}`
         : `<span class="focus">${esc(t)}</span> opens no path here`;
     }).join(' · ');
     const like = bt.filter(([k, v]) => !k.split('+').some(x => FO.has(x)) && top.pay - v.pay <= Math.max(v.se_vs_best, 1e-6))
