@@ -17,6 +17,14 @@
    "entry": "Entry 3"
   },
   {
+   "file": "2026_w15_w2k100.json",
+   "season": 2026,
+   "week": 15,
+   "slug": "w2k100",
+   "name": "Week 2 $100k",
+   "entry": "Entry 6"
+  },
+  {
    "file": "2026_w14_cheese.json",
    "season": 2026,
    "week": 14,
