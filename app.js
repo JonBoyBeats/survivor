@@ -13,7 +13,10 @@
     : '$' + v.toFixed(2));
   const pct = v => (100 * v).toFixed(1) + '%';
   // the yardstick: every alive entry's equal cut of the pot, and a value as a multiple of it
-  const fair = doc => doc.pot / doc.field;
+  // `standing` where the week's early games are in (D395): the field less
+  // the entries they put out
+  const still = doc => doc.standing || doc.field;
+  const fair = doc => doc.pot / still(doc);
   const times = (v, doc) => (v / fair(doc)).toFixed(1) + '×';
   // a standard error or a gap in dollars: whole dollars once they reach 100
   const gap = v => (Math.abs(v) >= 100 ? Math.round(v).toLocaleString() : v.toFixed(2));
@@ -190,7 +193,7 @@
     $('.cname', root).textContent = doc.name;
     // THE FOUR TILES: what the contest is, at a glance
     $('.tiles', root).innerHTML = [
-      ['Pot', money(doc.pot)], ['Entries alive', doc.field.toLocaleString()],
+      ['Pot', money(doc.pot)], ['Entries alive', still(doc).toLocaleString()],
       ['Ours alive', String(doc.ours)], ['Fair share per entry', money(fair(doc))]]
       .map(([k, v]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     const notes = (doc.notes || []).map(n => `<div class="note">${esc(n)}</div>`)
@@ -353,7 +356,7 @@
       return sc ? sc.realised : +own[t] || 0;
     };
     const deadShare = gone.reduce((a, t) => a + shareOf(t), 0);
-    const alive = Math.max(1, 100 - deadShare);
+    const alive = Math.max(1, 100 * still(doc) / doc.field - deadShare);
     const cells = {}, sl = shortlist();
     Object.keys(price).forEach(t => {
       const p = 100 * price[t];
@@ -621,7 +624,7 @@
     const be = c.book.entries.find(e => e.id === id);
     const used = new Set((be && be.burned) || (se && se.burned) || []);
     const doubles = [...keys].some(k => k.includes('+'));
-    if (!doubles) Object.keys(doc.price || {}).forEach(t => {
+    if (!doubles && !(se && se.locked)) Object.keys(doc.price || {}).forEach(t => {
       if (!used.has(t) && !c.book.played.has(t)) keys.add(t);
     });
     const rank = (vals) => { const s = [...vals].sort((a, b) => b - a); return v => s.indexOf(v) + 1; };
@@ -663,7 +666,7 @@
       const btn = !be ? '' : bkey === cur ? '<button class="btn small ghost" data-unbank="1">Unbank</button>'
         : `<button class="btn small" data-bank="${esc(bkey)}"${v !== undefined ? ` data-val="${v}"` : ''}>Bank</button>`;
       return `<tr class="${bkey === cur ? 'cur' : ''}"><td><span class="pick">${esc(name).replace(/\+/g, '+<wbr>')}</span>${btn ? '<div class="bk">' + btn + '</div>' : ''}</td>
-        <td class="num">${parts(name).map(t => win(t) !== undefined ? Math.round(100 * win(t)) + '%' : '—').join('+')}</td>
+        <td class="num">${parts(name).map(t => win(t) !== undefined ? Math.round(100 * win(t)) + '%' : (doc.done || {})[t] ? 'won' : '—').join('+')}</td>
         <td class="num">${parts(name).map(t => own(t).toFixed(1) + '%').join('+')}</td>
         ${cell(s && s.pay, s && sr(s.pay), s && s.survive, ...sGap(s))}${cell(o && o.mean, o && br(o.mean), o && o.reach, ...bGap(o))}</tr>`;
     }).join('');
@@ -853,6 +856,9 @@
       return { teams, best: fit[0] ? { p: fit[0].p, v: fit[0].v, s: fit[0].s, f: null } : null };
     };
     const draw = () => {
+      // a pick already in this week stays locked (D395)
+      const held = se.locked || [];
+      if (held.length) lock[0] = held.concat(lk(0).filter(t => !held.includes(t))).slice(0, kwAt(0));
       const bar = $('.top');
       if (bar) document.documentElement.style.setProperty('--toph', bar.offsetHeight + 'px');
       const mode = app.gridMode || (d.winprob ? 'wp' : 'own');
@@ -921,7 +927,8 @@
       const base = (w, t) => {
         if (mode === 'wp') {
           const p = (wp[w] || {})[t];
-          return p === undefined ? ['bye', 'bye'] : [Math.round(100 * p), p < floor ? 'lo' : ''];
+          const won = ((d.done || {})[w] || {})[t];
+          return won !== undefined ? [won ? 'won' : 'lost', 'bye'] : p === undefined ? ['bye', 'bye'] : [Math.round(100 * p), p < floor ? 'lo' : ''];
         }
         const v = (own[w] || {})[t];
         return [v === undefined ? '0' : v >= 10 ? v.toFixed(0) : v.toFixed(1), !v ? 'lo' : ''];

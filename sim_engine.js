@@ -57,7 +57,7 @@
     let paths = [[[], 1]];
     for (let k = 0; k < W.L; k++) {
       const w = W.weeks[k], p = d.p[w] || {}, r = req(k);
-      const opts = W.T.filter(t => !used.has(t) && W.plays[k].has(t) && (p[t] || 0) >= d.floor && (!reserved.has(t) || r.includes(t)));
+      const opts = W.T.filter(t => !used.has(t) && (W.plays[k].has(t) || r.includes(t)) && (p[t] || 0) >= d.floor && (!reserved.has(t) || r.includes(t)));
       const nxt = [];
       for (const [path, sp] of paths) {
         const taken = new Set();
@@ -150,9 +150,10 @@
   }
 
   // THE CHECK: the unlocked beam, exactly as the run solved it, must find
-  // the run's best path and its price to the cent
+  // the run's best path and its price to the cent; an entry whose pick this
+  // week is already in (`locked`, D395) is solved with it held, as the run did
   function check(W, entry) {
-    const paths = beam(W, new Set(entry.used), null);
+    const paths = beam(W, new Set(entry.used), entry.locked ? [entry.locked] : null);
     const b = best(W, paths), o = entry.options[0];
     const same = b && W.weeks.every((w, k) => b.p[k] === o.path[String(w)]);
     return { ok: !!(same && Math.round(100 * b.pay) === Math.round(100 * o.pay)), got: b, want: o };

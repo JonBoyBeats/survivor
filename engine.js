@@ -70,7 +70,8 @@
     // every world: it is played, and off the menu like a result typed here
     for (const t of Object.keys(this.loses)) {
       let l = 0; for (let n = 0; n < this.N; n++) l += this.lost(t, n);
-      if (l === this.N || l === 0) this.played.add(t);
+      // (an entry already locked on it still prices on it, D395)
+      if ((l === this.N || l === 0) && !doc.groups.some(g => (g.locked || []).includes(t))) this.played.add(t);
     }
     // the horizon and the field there
     this.H = Math.min(doc.week + NEAR, doc.end);
@@ -570,7 +571,8 @@
       const pw = 1 - l / N;
       if (pw > 0.02 && pw < 0.98) games.push({ t: t, a: a, pw: pw });
     });
-    const ownTeams = Object.keys(own).filter(t => !bk.played.has(t));
+    // the share on a finished game is a count, not a guess (D395)
+    const ownTeams = Object.keys(own).filter(t => !bk.played.has(t) && !(t in (bk.doc.done || {})));
     const seed = Array.from(String(entryId)).reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
     const r = rng(seed), wins = new Float64Array(opts.length), avg = new Float64Array(opts.length);
     const w = new Float64Array(N), g = new Float64Array(N), f = bk.fieldH;
