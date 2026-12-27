@@ -1,0 +1,1119 @@
+{
+ "season": 2026,
+ "week": 16,
+ "contest": "turkey_2026",
+ "slug": "turkey",
+ "name": "Turkey Bowl Survivor",
+ "built": "2026-12-27T05:54:59Z",
+ "code": "86b6b2cfcff2a2f1a0e14363c7bc8fdd580cd0b0+dirty",
+ "bracket": "season/2026_w16/2026_w16_bracket.npz",
+ "worlds": 2000,
+ "priced_on": 1000,
+ "draws": 16,
+ "kappa": 1.0,
+ "pot": 200000.0,
+ "ours": 2,
+ "field": {
+  "source": "the pull: 1483 entries alive, each with its own used teams and its user's habits",
+  "entries": 1483,
+  "alive_into_playoffs": 606.2,
+  "after_super_bowl": {
+   "greedy": 8.53,
+   "optimal": 28.71
+  },
+  "picks": {
+   "16": {
+    "HOU": 24.3,
+    "NO": 21.9,
+    "CIN": 17.7,
+    "MIN": 13.7,
+    "LAC": 8.4,
+    "DET": 7.5
+   },
+   "17": {
+    "CLE": 30.7,
+    "BUF": 12.5,
+    "KC": 11.2,
+    "LV": 10.6,
+    "SF": 8.4,
+    "CIN": 7.0
+   },
+   "18": {
+    "NE": 25.8,
+    "KC": 24.0,
+    "SF": 15.1,
+    "JAX": 7.4,
+    "NYG": 6.8,
+    "HOU": 5.6
+   }
+  }
+ },
+ "locks": [],
+ "options": {
+  "groups": [
+   {
+    "group": 1,
+    "entries": 1,
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 3"
+    ]
+   },
+   {
+    "group": 2,
+    "entries": 1,
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 4"
+    ]
+   }
+  ],
+  "combos": [
+   {
+    "openers": [
+     "CIN",
+     "NO"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "NO",
+      "17": "JAX",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 17289,
+      "se": 553,
+      "p_paid": 0.2101
+     },
+     "optimal": {
+      "payout": 461,
+      "se": 25,
+      "p_paid": 0.1111
+     }
+    },
+    "gap": {
+     "greedy": 0,
+     "optimal": 0,
+     "worst": 0
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "TB"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "TB",
+      "17": "KC",
+      "18": "DEN"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 16767,
+      "se": 560,
+      "p_paid": 0.2004
+     },
+     "optimal": {
+      "payout": 448,
+      "se": 26,
+      "p_paid": 0.1039
+     }
+    },
+    "gap": {
+     "greedy": 522,
+     "optimal": 13,
+     "worst": 522
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "LAC"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "LAC",
+      "17": "LAR",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 16668,
+      "se": 551,
+      "p_paid": 0.2028
+     },
+     "optimal": {
+      "payout": 441,
+      "se": 26,
+      "p_paid": 0.1071
+     }
+    },
+    "gap": {
+     "greedy": 621,
+     "optimal": 20,
+     "worst": 621
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "CAR"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "CAR",
+      "17": "JAX",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 16645,
+      "se": 545,
+      "p_paid": 0.2026
+     },
+     "optimal": {
+      "payout": 460,
+      "se": 27,
+      "p_paid": 0.1056
+     }
+    },
+    "gap": {
+     "greedy": 644,
+     "optimal": 1,
+     "worst": 644
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "BAL"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "BAL",
+      "17": "LAR",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 16367,
+      "se": 554,
+      "p_paid": 0.1998
+     },
+     "optimal": {
+      "payout": 432,
+      "se": 25,
+      "p_paid": 0.1044
+     }
+    },
+    "gap": {
+     "greedy": 922,
+     "optimal": 29,
+     "worst": 922
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "LV"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "LV",
+      "17": "LAR",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 16201,
+      "se": 555,
+      "p_paid": 0.196
+     },
+     "optimal": {
+      "payout": 421,
+      "se": 25,
+      "p_paid": 0.1031
+     }
+    },
+    "gap": {
+     "greedy": 1088,
+     "optimal": 40,
+     "worst": 1088
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "JAX"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "JAX",
+      "17": "CIN",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 15887,
+      "se": 515,
+      "p_paid": 0.1982
+     },
+     "optimal": {
+      "payout": 448,
+      "se": 26,
+      "p_paid": 0.1013
+     }
+    },
+    "gap": {
+     "greedy": 1402,
+     "optimal": 13,
+     "worst": 1402
+    }
+   },
+   {
+    "openers": [
+     "CIN",
+     "TEN"
+    ],
+    "locks": [
+     "already played",
+     "Sun before 1pm ET"
+    ],
+    "paths": [
+     {
+      "16": "CIN",
+      "17": "KC",
+      "18": "NE"
+     },
+     {
+      "16": "TEN",
+      "17": "JAX",
+      "18": "NE"
+     }
+    ],
+    "priced": {
+     "greedy": {
+      "payout": 14990,
+      "se": 503,
+      "p_paid": 0.1867
+     },
+     "optimal": {
+      "payout": 410,
+      "se": 25,
+      "p_paid": 0.0954
+     }
+    },
+    "gap": {
+     "greedy": 2299,
+     "optimal": 51,
+     "worst": 2299
+    }
+   }
+  ],
+  "alternatives": [
+   {
+    "group": 1,
+    "entries": 1,
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 3"
+    ],
+    "holding": [
+     "NO"
+    ],
+    "rows": [
+     {
+      "team": "CIN",
+      "game": null,
+      "lock": "already played",
+      "early": false,
+      "win": 1.0,
+      "field_own": 0.177,
+      "priced": {
+       "greedy": {
+        "payout": 17289,
+        "se": 553,
+        "p_paid": 0.2101
+       },
+       "optimal": {
+        "payout": 461,
+        "se": 25,
+        "p_paid": 0.1111
+       }
+      },
+      "gap": {
+       "greedy": 0,
+       "optimal": 0,
+       "worst": 0
+      },
+      "tax": 0.01044,
+      "path": {
+       "17": "KC",
+       "18": "NE"
+      }
+     }
+    ]
+   },
+   {
+    "group": 2,
+    "entries": 1,
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 4"
+    ],
+    "holding": [
+     "CIN"
+    ],
+    "rows": [
+     {
+      "team": "NO",
+      "game": "ARI@NO",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.722,
+      "field_own": 0.219,
+      "priced": {
+       "greedy": {
+        "payout": 17289,
+        "se": 553,
+        "p_paid": 0.2101
+       },
+       "optimal": {
+        "payout": 461,
+        "se": 25,
+        "p_paid": 0.1111
+       }
+      },
+      "gap": {
+       "greedy": 0,
+       "optimal": 0,
+       "worst": 0
+      },
+      "tax": 0.0,
+      "path": {
+       "17": "JAX",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "TB",
+      "game": "TB@ATL",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.624,
+      "field_own": 0.015,
+      "priced": {
+       "greedy": {
+        "payout": 16767,
+        "se": 560,
+        "p_paid": 0.2004
+       },
+       "optimal": {
+        "payout": 448,
+        "se": 26,
+        "p_paid": 0.1039
+       }
+      },
+      "gap": {
+       "greedy": 522,
+       "optimal": 13,
+       "worst": 522
+      },
+      "tax": 2e-05,
+      "path": {
+       "17": "KC",
+       "18": "DEN"
+      }
+     },
+     {
+      "team": "LAC",
+      "game": "LAC@MIA",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.675,
+      "field_own": 0.084,
+      "priced": {
+       "greedy": {
+        "payout": 16668,
+        "se": 551,
+        "p_paid": 0.2028
+       },
+       "optimal": {
+        "payout": 441,
+        "se": 26,
+        "p_paid": 0.1071
+       }
+      },
+      "gap": {
+       "greedy": 621,
+       "optimal": 20,
+       "worst": 621
+      },
+      "tax": 0.0,
+      "path": {
+       "17": "LAR",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "CAR",
+      "game": "CAR@PIT",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.594,
+      "field_own": 0.006,
+      "priced": {
+       "greedy": {
+        "payout": 16645,
+        "se": 545,
+        "p_paid": 0.2026
+       },
+       "optimal": {
+        "payout": 460,
+        "se": 27,
+        "p_paid": 0.1056
+       }
+      },
+      "gap": {
+       "greedy": 644,
+       "optimal": 1,
+       "worst": 644
+      },
+      "tax": 0.00273,
+      "path": {
+       "17": "JAX",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "BAL",
+      "game": "CLE@BAL",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.584,
+      "field_own": 0.011,
+      "priced": {
+       "greedy": {
+        "payout": 16367,
+        "se": 554,
+        "p_paid": 0.1998
+       },
+       "optimal": {
+        "payout": 432,
+        "se": 25,
+        "p_paid": 0.1044
+       }
+      },
+      "gap": {
+       "greedy": 922,
+       "optimal": 29,
+       "worst": 922
+      },
+      "tax": 0.0,
+      "path": {
+       "17": "LAR",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "LV",
+      "game": "TEN@LV",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.579,
+      "field_own": 0.01,
+      "priced": {
+       "greedy": {
+        "payout": 16201,
+        "se": 555,
+        "p_paid": 0.196
+       },
+       "optimal": {
+        "payout": 421,
+        "se": 25,
+        "p_paid": 0.1031
+       }
+      },
+      "gap": {
+       "greedy": 1088,
+       "optimal": 40,
+       "worst": 1088
+      },
+      "tax": 0.0,
+      "path": {
+       "17": "LAR",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "JAX",
+      "game": "JAX@DAL",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.653,
+      "field_own": 0.004,
+      "priced": {
+       "greedy": {
+        "payout": 15887,
+        "se": 515,
+        "p_paid": 0.1982
+       },
+       "optimal": {
+        "payout": 448,
+        "se": 26,
+        "p_paid": 0.1013
+       }
+      },
+      "gap": {
+       "greedy": 1402,
+       "optimal": 13,
+       "worst": 1402
+      },
+      "tax": 0.01905,
+      "path": {
+       "17": "CIN",
+       "18": "NE"
+      }
+     },
+     {
+      "team": "NE",
+      "game": "NE@NYJ",
+      "lock": "Sun before 1pm ET",
+      "early": false,
+      "win": 0.441,
+      "field_own": 0.0,
+      "priced": {
+       "greedy": {
+        "payout": 15347,
+        "se": 512,
+        "p_paid": 0.1931
+       },
+       "optimal": {
+        "payout": 405,
+        "se": 26,
+        "p_paid": 0.0966
+       }
+      },
+      "gap": {
+       "greedy": 1942,
+       "optimal": 56,
+       "worst": 1942
+      },
+      "tax": 0.00393,
+      "path": {
+       "17": "SEA",
+       "18": "DEN"
+      }
+     }
+    ]
+   }
+  ],
+  "combos_priced": 8
+ },
+ "dont_spend": [
+  {
+   "team": "SF",
+   "tax": 0.05525,
+   "share": 0.527,
+   "wins_now": 0.589
+  },
+  {
+   "team": "BUF",
+   "tax": 0.04043,
+   "share": 0.386,
+   "wins_now": 1.0
+  },
+  {
+   "team": "JAX",
+   "tax": 0.01905,
+   "share": 0.182,
+   "wins_now": 0.653
+  },
+  {
+   "team": "CHI",
+   "tax": 0.01712,
+   "share": 0.163,
+   "wins_now": 1.0
+  },
+  {
+   "team": "KC",
+   "tax": 0.01319,
+   "share": 0.126,
+   "wins_now": 0.411
+  },
+  {
+   "team": "SEA",
+   "tax": 0.0115,
+   "share": 0.11,
+   "wins_now": 1.0
+  },
+  {
+   "team": "CIN",
+   "tax": 0.01044,
+   "share": 0.1,
+   "wins_now": 1.0
+  },
+  {
+   "team": "DEN",
+   "tax": 0.00854,
+   "share": 0.082,
+   "wins_now": 0.0
+  },
+  {
+   "team": "DET",
+   "tax": 0.00785,
+   "share": 0.075,
+   "wins_now": 0.72
+  },
+  {
+   "team": "MIN",
+   "tax": 0.00437,
+   "share": 0.042,
+   "wins_now": 0.0
+  },
+  {
+   "team": "NE",
+   "tax": 0.00393,
+   "share": 0.038,
+   "wins_now": 0.441
+  },
+  {
+   "team": "CAR",
+   "tax": 0.00273,
+   "share": 0.026,
+   "wins_now": 0.594
+  }
+ ],
+ "fair_share": 269,
+ "plan": {
+  "structure": "1+1",
+  "lineages": [
+   {
+    "lineage": "A",
+    "entries": 1,
+    "pick": "CIN",
+    "game": "final",
+    "kickoff": "   ET",
+    "locks": "already played",
+    "early": false,
+    "path": {
+     "16": "CIN",
+     "17": "KC",
+     "18": "NE"
+    },
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 3"
+    ],
+    "split": false,
+    "rs_survive": 0.6545,
+    "playoff_value": 0.068,
+    "win_all": 0.04451
+   },
+   {
+    "lineage": "B",
+    "entries": 1,
+    "pick": "NO",
+    "game": "ARI@NO",
+    "kickoff": "Sunday 2026-12-27 13:00 ET",
+    "locks": "Sunday before the 1pm ET window",
+    "early": false,
+    "path": {
+     "16": "NO",
+     "17": "JAX",
+     "18": "NE"
+    },
+    "used": [
+     "DET",
+     "GB",
+     "HOU",
+     "NYJ"
+    ],
+    "members": [
+     "Entry 4"
+    ],
+    "split": false,
+    "rs_survive": 0.458,
+    "playoff_value": 0.0738,
+    "win_all": 0.03382
+   }
+  ],
+  "priced": {
+   "greedy": {
+    "payout": 17289,
+    "se": 553,
+    "p_paid": 0.2101
+   },
+   "optimal": {
+    "payout": 461,
+    "se": 25,
+    "p_paid": 0.1111
+   }
+  },
+  "regret": {
+   "greedy": [
+    0,
+    0
+   ],
+   "optimal": [
+    0,
+    0
+   ]
+  }
+ },
+ "candidates": [
+  {
+   "structure": "1+1",
+   "built_on": "greedy",
+   "openers": [
+    "CIN",
+    "NO"
+   ],
+   "priced": {
+    "greedy": {
+     "payout": 17289,
+     "se": 553,
+     "p_paid": 0.2101
+    },
+    "optimal": {
+     "payout": 461,
+     "se": 25,
+     "p_paid": 0.1111
+    }
+   },
+   "regret": {
+    "greedy": [
+     0,
+     0
+    ],
+    "optimal": [
+     0,
+     0
+    ]
+   },
+   "worst_regret": 0
+  },
+  {
+   "structure": "1+1",
+   "built_on": "optimal",
+   "openers": [
+    "CIN",
+    "CAR"
+   ],
+   "priced": {
+    "greedy": {
+     "payout": 13373,
+     "se": 517,
+     "p_paid": 0.1711
+    },
+    "optimal": {
+     "payout": 442,
+     "se": 31,
+     "p_paid": 0.0861
+    }
+   },
+   "regret": {
+    "greedy": [
+     3916,
+     596
+    ],
+    "optimal": [
+     18,
+     36
+    ]
+   },
+   "worst_regret": 3916
+  }
+ ],
+ "curve": [
+  {
+   "size": 4,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX"
+   ],
+   "value": 0.0066
+  },
+  {
+   "size": 5,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF"
+   ],
+   "value": 0.0402,
+   "added": "SF",
+   "gain": 0.0336
+  },
+  {
+   "size": 6,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC"
+   ],
+   "value": 0.053,
+   "added": "KC",
+   "gain": 0.0128
+  },
+  {
+   "size": 7,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN"
+   ],
+   "value": 0.0664,
+   "added": "CIN",
+   "gain": 0.0134
+  },
+  {
+   "size": 8,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA"
+   ],
+   "value": 0.0787,
+   "added": "SEA",
+   "gain": 0.0123
+  },
+  {
+   "size": 9,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET"
+   ],
+   "value": 0.0879,
+   "added": "DET",
+   "gain": 0.0092
+  },
+  {
+   "size": 10,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET",
+    "MIN"
+   ],
+   "value": 0.0934,
+   "added": "MIN",
+   "gain": 0.0055
+  },
+  {
+   "size": 11,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET",
+    "MIN",
+    "NE"
+   ],
+   "value": 0.0981,
+   "added": "NE",
+   "gain": 0.0047
+  },
+  {
+   "size": 12,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET",
+    "MIN",
+    "NE",
+    "CAR"
+   ],
+   "value": 0.1015,
+   "added": "CAR",
+   "gain": 0.0034
+  },
+  {
+   "size": 13,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET",
+    "MIN",
+    "NE",
+    "CAR",
+    "LAR"
+   ],
+   "value": 0.103,
+   "added": "LAR",
+   "gain": 0.0015
+  },
+  {
+   "size": 14,
+   "teams": [
+    "BUF",
+    "CHI",
+    "DEN",
+    "JAX",
+    "SF",
+    "KC",
+    "CIN",
+    "SEA",
+    "DET",
+    "MIN",
+    "NE",
+    "CAR",
+    "LAR",
+    "CLE"
+   ],
+   "value": 0.104,
+   "added": "CLE",
+   "gain": 0.001
+  }
+ ],
+ "every_team_kept": 0.1048,
+ "caveats": [
+  "one season simulated on this week's lines and futures; the paths after this week are provisional and re-solved weekly",
+  "the field at its average habits where it has no history in this format, with a playoff-saving term whose size is a prior",
+  "the playoff tiebreakers simplified (division record, conference record, then a coin)",
+  "the dollar level rests mostly on how well the field plays the playoffs: the plan is priced both ways and the one with the smaller worst-case regret is written"
+ ]
+}
