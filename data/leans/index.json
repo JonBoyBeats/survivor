@@ -1,6 +1,12 @@
 {
  "weeks": [
   {
+   "file": "2026_w16_upset_leans.json",
+   "season": 2026,
+   "week": 16,
+   "built": "2026-12-27T05:39:26+00:00"
+  },
+  {
    "file": "2026_w15_upset_leans.json",
    "season": 2026,
    "week": 15,
