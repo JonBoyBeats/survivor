@@ -1,6 +1,22 @@
 {
  "plans": [
   {
+   "file": "2026_w16_cheese.json",
+   "season": 2026,
+   "week": 16,
+   "slug": "cheese",
+   "name": "Cheese Bowl",
+   "entry": "Entry 6"
+  },
+  {
+   "file": "2026_w16_ryan.json",
+   "season": 2026,
+   "week": 16,
+   "slug": "ryan",
+   "name": "Jim Ryan",
+   "entry": "Entry 3"
+  },
+  {
    "file": "2026_w15_cheese.json",
    "season": 2026,
    "week": 15,
