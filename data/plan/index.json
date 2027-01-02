@@ -1,6 +1,30 @@
 {
  "plans": [
   {
+   "file": "2026_w17_cheese.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "cheese",
+   "name": "Cheese Bowl",
+   "entry": "Entry 6"
+  },
+  {
+   "file": "2026_w17_ryan.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "ryan",
+   "name": "Jim Ryan",
+   "entry": "Entry 3"
+  },
+  {
+   "file": "2026_w17_w4k50.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "w4k50",
+   "name": "Week 4 $50k",
+   "entry": "Entry 3"
+  },
+  {
    "file": "2026_w16_cheese.json",
    "season": 2026,
    "week": 16,
