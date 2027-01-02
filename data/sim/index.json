@@ -1,6 +1,41 @@
 {
  "sims": [
   {
+   "file": "2026_w17_cheese_entry_sim.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "cheese",
+   "built": "2027-01-02T03:44:00Z"
+  },
+  {
+   "file": "2026_w17_fifty_entry_sim.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "fifty",
+   "built": "2027-01-02T03:44:04Z"
+  },
+  {
+   "file": "2026_w17_ryan_entry_sim.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "ryan",
+   "built": "2027-01-02T03:44:02Z"
+  },
+  {
+   "file": "2026_w17_w2k50_entry_sim.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "w2k50",
+   "built": "2027-01-02T03:44:07Z"
+  },
+  {
+   "file": "2026_w17_w4k50_entry_sim.json",
+   "season": 2026,
+   "week": 17,
+   "slug": "w4k50",
+   "built": "2027-01-02T03:44:16Z"
+  },
+  {
    "file": "2026_w16_cheese_entry_sim.json",
    "season": 2026,
    "week": 16,
